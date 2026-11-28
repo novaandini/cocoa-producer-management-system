@@ -1,8 +1,9 @@
 
 <script setup>
 import homeview from './views/customer/homeview.vue'
-import productsview from './views/customer/productsview.vue'
+import ProductsView from './views/customer/ProductsView.vue'
 import ProductDetailView from './views/customer/ProductDetailView.vue'
+import CartView from './views/customer/CartView.vue'
 import CheckoutView from './views/customer/CheckoutView.vue'
 import PaymentView from './views/customer/PaymentView.vue'
 import TraceabilityView from './views/customer/TraceabilityView.vue'
@@ -46,9 +47,10 @@ const path = window.location.pathname.replace(/\/$/, '') || '/'
   <LoginView v-else-if="path === '/login'" />
 
   <!-- CUSTOMER -->
+  <CartView v-else-if="path === '/cart'" />
   <CheckoutView v-else-if="path === '/checkout'" />
   <ProductDetailView v-else-if="path === '/detail-product'" />
-  <productsview v-else-if="path === '/products'" />
+  <ProductsView v-else-if="path === '/products'" />
   <PaymentView v-else-if="path === '/payment'" />
   <TraceabilityView v-else-if="path === '/traceability'" />
 

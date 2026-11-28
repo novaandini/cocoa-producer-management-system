@@ -1,60 +1,66 @@
+
 <script setup>
 import { computed, ref } from 'vue'
 
-// Data yang sama seperti script.js Detail Produk lama.
-// Nantinya dapat dipindahkan ke store atau diambil melalui backend.
 const products = {
   a: {
     name: 'Cocoa Bean A', category: 'FERMENTASI', grade: 'A',
-    type: 'Fermentasi', stock: 500, image: '/kakao-home/cocoa-bean-a.jpg',
+    type: 'Fermentasi', stock: 500, price_per_kg: 85000,
+    image: '/kakao-home/cocoa-bean-a.jpg',
     description: 'Biji kakao fermentasi dengan kualitas Grade A yang diproses untuk menghasilkan kualitas kakao yang baik dan sesuai kebutuhan.',
     descriptionOne: 'Cocoa Bean A merupakan biji kakao fermentasi dengan kualitas Grade A. Produk ini tersedia dalam jumlah stok 500 kg.'
-  }, 
+  },
   b: {
     name: 'Cocoa Bean B', category: 'FERMENTASI', grade: 'B',
-    type: 'Fermentasi', stock: 800, image: '/kakao-home/cocoa-bean-b.jpg',
+    type: 'Fermentasi', stock: 800, price_per_kg: 75000,
+    image: '/kakao-home/cocoa-bean-b.jpg',
     description: 'Biji kakao fermentasi dengan kualitas Grade B yang tersedia untuk memenuhi kebutuhan customer.',
     descriptionOne: 'Cocoa Bean B merupakan biji kakao fermentasi dengan kualitas Grade B. Produk ini tersedia dalam jumlah stok 800 kg.'
   },
   c: {
     name: 'Cocoa Bean C', category: 'NON-FERMENTASI', grade: 'C',
-    type: 'Non-Fermentasi', stock: 300, image: '/kakao-home/cocoa-bean-c.jpg',
+    type: 'Non-Fermentasi', stock: 300, price_per_kg: 65000,
+    image: '/kakao-home/cocoa-bean-c.jpg',
     description: 'Biji kakao non-fermentasi dengan kualitas Grade C yang tersedia untuk memenuhi kebutuhan customer.',
     descriptionOne: 'Cocoa Bean C merupakan biji kakao non-fermentasi dengan kualitas Grade C. Produk ini tersedia dalam jumlah stok 300 kg.'
   },
   d: {
     name: 'Cocoa Bean D', category: 'FERMENTASI', grade: 'A',
-    type: 'Fermentasi', stock: 650, image: '/kakao-home/cocoa-bean-d.jpg',
+    type: 'Fermentasi', stock: 650, price_per_kg: 85000,
+    image: '/kakao-home/cocoa-bean-d.jpg',
     description: 'Biji kakao fermentasi Grade A dengan ketersediaan stok 650 kg.',
     descriptionOne: 'Cocoa Bean D merupakan biji kakao fermentasi dengan kualitas Grade A. Produk ini tersedia dalam jumlah stok 650 kg.'
   },
   e: {
     name: 'Cocoa Bean E', category: 'FERMENTASI', grade: 'B',
-    type: 'Fermentasi', stock: 450, image: '/kakao-home/cocoa-bean-e.jpg',
+    type: 'Fermentasi', stock: 450, price_per_kg: 75000,
+    image: '/kakao-home/cocoa-bean-e.jpg',
     description: 'Biji kakao fermentasi Grade B dengan ketersediaan stok 450 kg.',
     descriptionOne: 'Cocoa Bean E merupakan biji kakao fermentasi dengan kualitas Grade B. Produk ini tersedia dalam jumlah stok 450 kg.'
   },
   f: {
     name: 'Cocoa Bean F', category: 'NON-FERMENTASI', grade: 'B',
-    type: 'Non-Fermentasi', stock: 700, image: '/kakao-home/cocoa-bean-f.png',
+    type: 'Non-Fermentasi', stock: 700, price_per_kg: 70000,
+    image: '/kakao-home/cocoa-bean-f.png',
     description: 'Biji kakao non-fermentasi Grade B dengan stok 700 kg.',
     descriptionOne: 'Cocoa Bean F merupakan biji kakao non-fermentasi dengan kualitas Grade B. Produk ini tersedia dalam jumlah stok 700 kg.'
   },
   g: {
     name: 'Cocoa Bean G', category: 'FERMENTASI', grade: 'C',
-    type: 'Fermentasi', stock: 350, image: '/kakao-home/cocoa-bean-g.jpg',
+    type: 'Fermentasi', stock: 350, price_per_kg: 65000,
+    image: '/kakao-home/cocoa-bean-g.jpg',
     description: 'Biji kakao fermentasi Grade C dengan ketersediaan stok 350 kg.',
     descriptionOne: 'Cocoa Bean G merupakan biji kakao fermentasi dengan kualitas Grade C. Produk ini tersedia dalam jumlah stok 350 kg.'
   },
   h: {
     name: 'Cocoa Bean H', category: 'NON-FERMENTASI', grade: 'A',
-    type: 'Non-Fermentasi', stock: 550, image: '/kakao-home/cocoa-bean-h.jpg',
+    type: 'Non-Fermentasi', stock: 550, price_per_kg: 90000,
+    image: '/kakao-home/cocoa-bean-h.jpg',
     description: 'Biji kakao non-fermentasi Grade A dengan stok 550 kg.',
     descriptionOne: 'Cocoa Bean H merupakan biji kakao non-fermentasi dengan kualitas Grade A. Produk ini tersedia dalam jumlah stok 550 kg.'
   }
 }
 
-// Contoh: /detail-product?product=b akan menampilkan Cocoa Bean B.
 const requestedId = new URLSearchParams(window.location.search).get('product')
 const productId = Object.hasOwn(products, requestedId) ? requestedId : 'a'
 const product = computed(() => products[productId])
@@ -79,28 +85,54 @@ function increaseQuantity() {
   quantity.value = normalizedQuantity(quantity.value + 1)
 }
 
-function pesanSekarang() {
-  // Simpan pilihan untuk tahap checkout berikutnya.
-  sessionStorage.setItem('selectedProduct', JSON.stringify({
-    id: productId,
-    name: product.value.name,
-    quantity_kg: quantity.value
-  }))
+function tambahKeKeranjang() {
+  const cartKey = 'customerCart'
+  let cart = []
 
-  // Ini hanya pengecekan antarmuka untuk demo frontend.
-  // Akses pesanan/pembayaran yang sebenarnya wajib divalidasi backend.
-  const role = localStorage.getItem('userRole')
-
-  if (role === 'CUSTOMER') {
-    window.location.href = '/checkout'
-  } else {
-    sessionStorage.setItem('redirectAfterLogin', 'checkout')
-    window.alert('Silakan terlebih dahulu untuk melakukan pemesanan.')
-    // Login lama, sementara belum dikonversi ke Vue.
-    window.location.href = '/login'
+  try {
+    cart = JSON.parse(sessionStorage.getItem(cartKey) || '[]')
+    if (!Array.isArray(cart)) cart = []
+  } catch {
+    cart = []
   }
+
+  const existingItem = cart.find(item => item.id === productId)
+
+  if (existingItem) {
+    const newQuantity = existingItem.quantity_kg + quantity.value
+
+    if (newQuantity > product.value.stock) {
+      alert('Jumlah melebihi stok yang tersedia.')
+      return
+    }
+
+    existingItem.quantity_kg = newQuantity
+  } else {
+    cart.push({
+      id: productId,
+      name: product.value.name,
+      category: product.value.category,
+      grade: product.value.grade,
+      type: product.value.type,
+      image: product.value.image,
+      stock: product.value.stock,
+      price_per_kg: product.value.price_per_kg,
+      quantity_kg: quantity.value
+    })
+  }
+
+  sessionStorage.setItem(cartKey, JSON.stringify(cart))
+  alert('Produk berhasil ditambahkan ke keranjang.')
+  window.location.href = '/cart'
+}
+
+// Tombol Pesan Sekarang tetap tersedia sebagai jalan pintas.
+// Produk akan dimasukkan ke keranjang terlebih dahulu.
+function pesanSekarang() {
+  tambahKeKeranjang()
 }
 </script>
+
 
 <template>
   <div class="kakao-detail">
@@ -159,8 +191,8 @@ function pesanSekarang() {
                 <button type="button" aria-label="Tambah jumlah" @click="increaseQuantity">+</button>
               </div>
             </div>
-            <button type="button" class="order-button" @click="pesanSekarang">
-              Pesan Sekarang
+            <button type="button" class="order-button" @click="tambahKeKeranjang">
+              Tambah ke Keranjang
             </button>
           </div>
 
