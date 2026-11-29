@@ -4,6 +4,10 @@ import CustomerSidebar from '../../components/customer/CustomerSidebar.vue'
 import CustomerHeader from '../../components/customer/CustomerHeader.vue'
 import CustomerStatCard from '../../components/customer/CustomerStatCard.vue'
 
+// ==========================================
+// 1. DATA PESANAN SIMULASI
+// ==========================================
+
 const orders = [
   {
     id: 'ORD-2026-001',
@@ -31,33 +35,41 @@ const orders = [
   }
 ]
 
+// ==========================================
+// 2. STATUS PESANAN
+// ==========================================
+
 function orderStatusClass(status) {
   const styles = {
-    'Menunggu Pembayaran': 'bg-amber-50 text-amber-700',
-    'Diproses': 'bg-blue-50 text-blue-700',
-    'Dikirim': 'bg-violet-50 text-violet-700',
-    'Selesai': 'bg-green-50 text-green-700',
-    'Dibatalkan': 'bg-red-50 text-red-700'
+    'Menunggu Pembayaran': 'bg-amber-50 text-amber-700 ring-1 ring-amber-200',
+    'Diproses': 'bg-blue-50 text-blue-700 ring-1 ring-blue-200',
+    'Dikirim': 'bg-violet-50 text-violet-700 ring-1 ring-violet-200',
+    'Selesai': 'bg-green-50 text-green-700 ring-1 ring-green-200',
+    'Dibatalkan': 'bg-red-50 text-red-700 ring-1 ring-red-200'
   }
 
-  return styles[status] || 'bg-gray-100 text-gray-600'
+  return styles[status] || 'bg-gray-100 text-gray-600 ring-1 ring-gray-200'
 }
+
+// ==========================================
+// 3. STATUS PEMBAYARAN
+// ==========================================
 
 function paymentStatusClass(status) {
   const styles = {
-    'Paid': 'bg-green-50 text-green-700',
-    'Pending': 'bg-amber-50 text-amber-700',
-    'Expired': 'bg-red-50 text-red-700',
-    'Failed': 'bg-red-50 text-red-700',
-    'Refund': 'bg-blue-50 text-blue-700'
+    'Paid': 'bg-green-50 text-green-700 ring-1 ring-green-200',
+    'Pending': 'bg-amber-50 text-amber-700 ring-1 ring-amber-200',
+    'Expired': 'bg-red-50 text-red-700 ring-1 ring-red-200',
+    'Failed': 'bg-red-50 text-red-700 ring-1 ring-red-200',
+    'Refund': 'bg-blue-50 text-blue-700 ring-1 ring-blue-200'
   }
 
-  return styles[status] || 'bg-gray-100 text-gray-600'
+  return styles[status] || 'bg-gray-100 text-gray-600 ring-1 ring-gray-200'
 }
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#fffdf9] md:flex">
+  <div class="min-h-screen bg-[#faf8f5] md:flex">
 
     <!-- SIDEBAR -->
     <CustomerSidebar active-menu="dashboard" />
@@ -68,69 +80,84 @@ function paymentStatusClass(status) {
       <!-- HEADER -->
       <CustomerHeader />
 
-      <div class="space-y-8 p-5 sm:p-8">
+      <div class="space-y-8 p-5 sm:p-7 lg:p-8">
 
         <!-- PAGE TITLE -->
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-[2px] text-[#a16b43]">
+        <section>
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#a16b43]">
             Ringkasan Akun
           </p>
 
-          <h2 class="mt-2 font-[Georgia,serif] text-2xl font-bold text-[#3b2416]">
+          <h1 class="mt-2 font-[Georgia,serif] text-2xl font-bold text-[#3b2416] sm:text-3xl">
             Dashboard Customer
-          </h2>
+          </h1>
 
-          <p class="mt-2 text-xs text-[#82766c]">
-            Pantau pesanan dan aktivitas pembelian produk kakao kamu.
+          <p class="mt-2 max-w-2xl text-sm leading-6 text-[#82766c]">
+            Selamat datang! Pantau pesanan dan aktivitas pembelian
+            produk kakao kamu melalui halaman ini.
           </p>
-        </div>
+        </section>
 
         <!-- STATISTICS -->
-        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <section>
+          <div class="mb-4">
+            <h2 class="text-base font-bold text-[#3b2416]">
+              Ringkasan Aktivitas
+            </h2>
 
-          <CustomerStatCard
-            title="Pesanan Aktif"
-            :value="2"
-            description="Pesanan sedang berjalan"
-            icon="▤"
-          />
+            <p class="mt-1 text-xs text-[#82766c]">
+              Informasi singkat mengenai aktivitas pesanan kamu.
+            </p>
+          </div>
 
-          <CustomerStatCard
-            title="Menunggu Pembayaran"
-            :value="1"
-            description="Segera selesaikan pembayaran"
-            icon="◷"
-          />
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
 
-          <CustomerStatCard
-            title="Pesanan Selesai"
-            :value="1"
-            description="Pesanan berhasil diterima"
-            icon="✓"
-          />
+            <CustomerStatCard
+              title="Pesanan Aktif"
+              :value="2"
+              description="Pesanan sedang berjalan"
+              icon="▤"
+            />
 
-        </div>
+            <CustomerStatCard
+              title="Menunggu Pembayaran"
+              :value="1"
+              description="Segera selesaikan pembayaran"
+              icon="◷"
+            />
+
+            <CustomerStatCard
+              title="Pesanan Selesai"
+              :value="1"
+              description="Pesanan berhasil diterima"
+              icon="✓"
+            />
+
+          </div>
+        </section>
 
         <!-- LATEST ORDERS -->
-        <section class="overflow-hidden rounded-xl border border-[#eadfd3] bg-white">
+        <section class="overflow-hidden rounded-2xl border border-[#eadfd3] bg-white shadow-sm">
 
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#eadfd3] p-5">
+          <!-- SECTION HEADER -->
+          <div class="flex flex-col gap-4 border-b border-[#f0e8df] p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5">
 
             <div>
-              <h3 class="font-[Georgia,serif] text-lg font-bold text-[#3b2416]">
+              <h2 class="font-[Georgia,serif] text-lg font-bold text-[#3b2416]">
                 Pesanan Terbaru
-              </h3>
+              </h2>
 
-              <p class="mt-1 text-xs text-[#82766c]">
+              <p class="mt-1 text-xs leading-5 text-[#82766c]">
                 Daftar aktivitas pesanan terakhir kamu.
               </p>
             </div>
 
             <a
               href="/customer/orders"
-              class="text-xs font-bold text-[#98633e] hover:underline"
+              class="inline-flex w-fit items-center gap-2 rounded-lg border border-[#eadfd3] px-4 py-2.5 text-xs font-bold text-[#795238] transition hover:border-[#a16b43] hover:bg-[#faf6f1]"
             >
-              Lihat Semua →
+              Lihat Semua Pesanan
+              <span>→</span>
             </a>
 
           </div>
@@ -138,17 +165,37 @@ function paymentStatusClass(status) {
           <!-- TABLE -->
           <div class="overflow-x-auto">
 
-            <table class="w-full min-w-212.5 text-left text-xs">
+            <table class="w-full min-w-237.5 text-left text-sm">
 
-              <thead class="bg-[#f8f3ed] text-[#795238]">
+              <thead class="bg-[#faf6f1] text-xs text-[#795238]">
                 <tr>
-                  <th class="px-5 py-4 font-bold">Nomor Pesanan</th>
-                  <th class="px-5 py-4 font-bold">Tanggal</th>
-                  <th class="px-5 py-4 font-bold">Produk</th>
-                  <th class="px-5 py-4 font-bold">Total</th>
-                  <th class="px-5 py-4 font-bold">Status Pesanan</th>
-                  <th class="px-5 py-4 font-bold">Pembayaran</th>
-                  <th class="px-5 py-4 text-center font-bold">Aksi</th>
+                  <th class="whitespace-nowrap px-5 py-4 font-bold">
+                    Nomor Pesanan
+                  </th>
+
+                  <th class="whitespace-nowrap px-5 py-4 font-bold">
+                    Tanggal
+                  </th>
+
+                  <th class="whitespace-nowrap px-5 py-4 font-bold">
+                    Produk
+                  </th>
+
+                  <th class="whitespace-nowrap px-5 py-4 font-bold">
+                    Total Tagihan
+                  </th>
+
+                  <th class="whitespace-nowrap px-5 py-4 font-bold">
+                    Status Pesanan
+                  </th>
+
+                  <th class="whitespace-nowrap px-5 py-4 font-bold">
+                    Pembayaran
+                  </th>
+
+                  <th class="whitespace-nowrap px-5 py-4 text-center font-bold">
+                    Aksi
+                  </th>
                 </tr>
               </thead>
 
@@ -157,64 +204,130 @@ function paymentStatusClass(status) {
                 <tr
                   v-for="order in orders"
                   :key="order.id"
-                  class="border-t border-[#f0e8df] transition hover:bg-[#fffdf9]"
+                  class="border-t border-[#f0e8df] transition hover:bg-[#fdfaf7]"
                 >
 
-                  <td class="whitespace-nowrap px-5 py-5 font-bold text-[#3b2416]">
-                    {{ order.id }}
+                  <!-- ORDER ID -->
+                  <td class="whitespace-nowrap px-5 py-5">
+                    <span class="font-bold text-[#795238]">
+                      {{ order.id }}
+                    </span>
                   </td>
 
-                  <td class="whitespace-nowrap px-5 py-5 text-[#82766c]">
+                  <!-- DATE -->
+                  <td class="whitespace-nowrap px-5 py-5 text-xs text-[#82766c]">
                     {{ order.date }}
                   </td>
 
-                  <td class="px-5 py-5 font-medium text-[#3b2416]">
-                    {{ order.product }}
+                  <!-- PRODUCT -->
+                  <td class="px-5 py-5">
+                    <span class="font-semibold text-[#3b2416]">
+                      {{ order.product }}
+                    </span>
                   </td>
 
-                  <td class="whitespace-nowrap px-5 py-5 font-semibold text-[#3b2416]">
+                  <!-- TOTAL -->
+                  <td class="whitespace-nowrap px-5 py-5 font-bold text-[#3b2416]">
                     {{ order.total }}
                   </td>
 
+                  <!-- ORDER STATUS -->
                   <td class="px-5 py-5">
                     <span
-                      class="inline-flex whitespace-nowrap rounded-full px-3 py-1.5 text-[10px] font-bold"
+                      class="inline-flex whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-bold"
                       :class="orderStatusClass(order.status)"
                     >
                       {{ order.status }}
                     </span>
                   </td>
 
+                  <!-- PAYMENT STATUS -->
                   <td class="px-5 py-5">
                     <span
-                      class="inline-flex rounded-full px-3 py-1.5 text-[10px] font-bold"
+                      class="inline-flex whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-bold"
                       :class="paymentStatusClass(order.payment)"
                     >
-                      {{ order.payment }}
+                      {{
+                        order.payment === 'Paid'
+                          ? 'Lunas'
+                          : order.payment === 'Pending'
+                            ? 'Menunggu'
+                            : order.payment
+                      }}
                     </span>
                   </td>
 
+                  <!-- ACTION -->
                   <td class="px-5 py-5 text-center">
                     <a
                       href="/customer/order-detail"
-                      class="whitespace-nowrap font-bold text-[#98633e] hover:underline"
+                      class="inline-flex items-center justify-center whitespace-nowrap rounded-lg border border-[#eadfd3] px-3 py-2 text-xs font-bold text-[#795238] transition hover:border-[#a16b43] hover:bg-[#faf6f1]"
                     >
-                      Detail
+                      Lihat Detail
                     </a>
                   </td>
 
                 </tr>
 
+                <!-- EMPTY STATE -->
                 <tr v-if="orders.length === 0">
-                  <td colspan="7" class="px-5 py-10 text-center text-[#82766c]">
-                    Belum ada pesanan.
+                  <td colspan="7" class="px-5 py-14 text-center">
+
+                    <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#f5eee7] text-2xl">
+                      📦
+                    </div>
+
+                    <p class="mt-4 text-sm font-bold text-[#3b2416]">
+                      Belum Ada Pesanan
+                    </p>
+
+                    <p class="mt-1 text-xs text-[#82766c]">
+                      Pesanan kamu akan ditampilkan di sini.
+                    </p>
+
+                    <a
+                      href="/products"
+                      class="mt-4 inline-flex rounded-lg bg-[#795238] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#60402c]"
+                    >
+                      Lihat Produk
+                    </a>
+
                   </td>
                 </tr>
 
               </tbody>
-
             </table>
+          </div>
 
+          <!-- TABLE FOOTER -->
+          <div class="border-t border-[#f0e8df] bg-[#fdfbf9] px-5 py-4 sm:px-6">
+            <p class="text-xs text-[#82766c]">
+              Menampilkan
+              <span class="font-bold text-[#795238]">{{ orders.length }}</span>
+              pesanan terbaru.
+            </p>
+          </div>
+
+        </section>
+
+        <!-- INFORMATION -->
+        <section class="rounded-2xl border border-[#eadfd3] bg-white p-5 shadow-sm sm:p-6">
+          <div class="flex items-start gap-4">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f5eee7] text-lg">
+              ℹ
+            </div>
+
+            <div>
+              <h3 class="text-sm font-bold text-[#3b2416]">
+                Informasi Pesanan
+              </h3>
+
+              <p class="mt-1 text-xs leading-6 text-[#82766c]">
+                Kamu dapat memantau status pesanan melalui menu Pesanan Saya.
+                Untuk melihat rincian pembelian dan informasi pengiriman,
+                buka halaman detail pesanan.
+              </p>
+            </div>
           </div>
         </section>
 
