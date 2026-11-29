@@ -23,11 +23,22 @@ import AdminOrdersView from './views/admin/AdminOrdersView.vue'
 import AdminPaymentsView from './views/admin/AdminPaymentsView.vue'
 import AdminShippingView from './views/admin/AdminShippingView.vue'
 import AdminShippingFormView from './views/admin/AdminShippingFormView.vue'
+import PaymentView from './views/customer/PaymentView.vue'
+import CustomerDashboardView from './views/customer/CustomerDashboardView.vue'
+import MyOrdersView from './views/customer/MyOrdersView.vue'
+import OrderDetailView from './views/customer/OrderDetailView.vue'
+import TransactionHistoryView from './views/customer/TransactionHistoryView.vue'
+import CustomerProfileView from './views/customer/CustomerProfileView.vue'
 import AdminCustomersView from './views/admin/AdminCustomersView.vue'
 import AdminCustomerFormView from './views/admin/AdminCustomerFormView.vue'
 import AdminReportsView from './views/admin/AdminReportsView.vue'
 
-const path = window.location.pathname.replace(/\/$/, '') || '/'
+const requestedPath = window.location.pathname.replace(/\/$/, '') || '/'
+// Alihkan URL lama ke halaman Pesanan Saya tanpa merender halaman lama.
+const path = requestedPath === '/traceability' ? '/customer/orders' : requestedPath
+if (requestedPath === '/traceability') {
+  window.history.replaceState(window.history.state, '', path + window.location.search + window.location.hash)
+}
 </script>
 
 <template>
@@ -65,7 +76,11 @@ const path = window.location.pathname.replace(/\/$/, '') || '/'
   <CartView v-else-if="path === '/cart'" />
   <ProductsView v-else-if="path === '/products'" />
   <PaymentView v-else-if="path === '/payment'" />
-  <TraceabilityView v-else-if="path === '/traceability'" />
+  <CustomerDashboardView v-else-if="path === '/customer/dashboard'" />
+  <MyOrdersView v-else-if="path === '/customer/orders'" />
+  <OrderDetailView v-else-if="path === '/customer/order-detail'" />
+  <TransactionHistoryView v-else-if="path === '/customer/transactions'" />
+  <CustomerProfileView v-else-if="path === '/customer/profile'" />
 
   <!-- PUBLIC: Tentang Kami & Home -->
   <AboutView v-else-if="path === '/about'" />

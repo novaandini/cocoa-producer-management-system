@@ -1,0 +1,67 @@
+/* Tailwind v4: dark: dikendalikan oleh class, bukan tema OS. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+.kakao-public.dark { color-scheme: dark; }
+.kakao-public:not(.dark) { color-scheme: light; }
+
+/* Hero masuk sekali, tanpa mengubah routing. */
+.kakao-hero-copy { animation: kakao-hero-in 550ms ease-out both; }
+@keyframes kakao-hero-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* Drawer dan popup native dialog: focus trap, Escape dan backdrop. */
+.kakao-dialog::backdrop { background: rgb(28 18 12 / 58%); }
+body:has(.kakao-dialog[open]) { overflow: hidden; }
+.kakao-drawer[open] { animation: kakao-slide-in 260ms cubic-bezier(.22,1,.36,1) both; }
+.kakao-popup[open] { animation: kakao-pop-in 220ms ease-out both; }
+@keyframes kakao-slide-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes kakao-pop-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* Dua kelompok dengan ukuran identik, agar loop tidak melompat. */
+.kakao-marquee-viewport { overflow: hidden; }
+.kakao-marquee-track { display: flex; width: max(200%, 1760px); animation: kakao-marquee 26s linear infinite; }
+.kakao-marquee-group { display: flex; flex: 0 0 50%; min-width: 0; }
+.kakao-marquee-group > article { flex: 1 0 220px; }
+.kakao-marquee-viewport:hover .kakao-marquee-track,
+.kakao-marquee-viewport:focus-within .kakao-marquee-track,
+.kakao-marquee-track.is-paused { animation-play-state: paused; }
+@keyframes kakao-marquee { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .kakao-hero-copy, .kakao-drawer[open], .kakao-popup[open], .kakao-marquee-track { animation: none; }
+  .kakao-marquee-viewport { overflow-x: auto; }
+  .kakao-marquee-track { width: max(100%, 880px); }
+  .kakao-marquee-group { flex-basis: 100%; }
+  .kakao-marquee-group[aria-hidden='true'] { display: none; }
+}
+
+/* Premium UI: efek terbatas pada halaman public, tanpa dependensi tambahan. */
+@media (prefers-reduced-motion: no-preference) {
+  .kakao-theme-switching .kakao-public,
+  .kakao-theme-switching .kakao-public :where(*) {
+    transition-property: background-color, color, border-color, outline-color, fill, stroke, box-shadow, opacity;
+    transition-duration: 280ms;
+    transition-timing-function: ease;
+  }
+  .kakao-public :where(button:not(:disabled):not([aria-disabled='true'])) { transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, scale 150ms ease; }
+  .kakao-public :where(button:not(:disabled):not([aria-disabled='true'])):active { scale: .97; }
+  .kakao-public .kakao-quality-bar { transition: width 450ms cubic-bezier(.22,1,.36,1); }
+  .kakao-public .kakao-toast-enter-active, .kakao-public .kakao-toast-leave-active,
+  .kakao-public .kakao-dropdown-enter-active, .kakao-public .kakao-dropdown-leave-active,
+  .kakao-public .kakao-company-enter-active, .kakao-public .kakao-company-leave-active { transition: opacity 220ms ease, transform 220ms cubic-bezier(.22,1,.36,1); }
+  .kakao-public .kakao-toast-enter-from, .kakao-public .kakao-toast-leave-to { opacity: 0; transform: translateY(10px); }
+  .kakao-public .kakao-dropdown-enter-from, .kakao-public .kakao-dropdown-leave-to,
+  .kakao-public .kakao-company-enter-from, .kakao-public .kakao-company-leave-to { opacity: 0; transform: translateY(-5px); }
+  .kakao-public .kakao-cart-pulse { animation: kakao-cart-pulse 380ms ease-out; }
+  .kakao-public .kakao-faq-panel { transition: grid-template-rows 240ms ease, opacity 240ms ease; }
+  .kakao-public .kakao-catalog-enter-active { transition: opacity 220ms ease, transform 220ms ease; }
+  .kakao-public .kakao-catalog-enter-from { opacity: 0; transform: translateY(6px); }
+  .kakao-public .kakao-catalog-move { transition: transform 240ms ease; }
+  .kakao-public .kakao-nav-link::after, .kakao-public footer .grid a::after { transition: transform 200ms ease; }
+}
+@keyframes kakao-cart-pulse { 0%,100% { scale: 1; } 45% { scale: 1.3; } }
+.kakao-public .kakao-faq-panel { display: grid; grid-template-rows: 0fr; opacity: 0; }
+.kakao-public .kakao-faq-panel.is-open { grid-template-rows: 1fr; opacity: 1; }
+.kakao-public .kakao-nav-link, .kakao-public footer .grid a { position: relative; }
+.kakao-public .kakao-nav-link::after, .kakao-public footer .grid a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 100%; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; }
+.kakao-public .kakao-nav-link:hover::after, .kakao-public .kakao-nav-link:focus-visible::after,
+.kakao-public footer .grid a:hover::after, .kakao-public footer .grid a:focus-visible::after { transform: scaleX(1); }
+.kakao-public footer .grid a { justify-self: start; }
