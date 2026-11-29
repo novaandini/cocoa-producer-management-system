@@ -239,6 +239,10 @@ onMounted(() => {
             <a href="/#about" class="mb-2.5 block text-[11px] text-[#c8b8ab] no-underline transition-colors duration-300 hover:text-white">Tentang</a>
           </div>
           <div>
+            <h4>Informasi</h4>
+            <a href="/source_code/frontend/traceability">Ketertelusuran</a>
+            <a href="/admin/login/">Masuk</a>
+            <a href="#" @click.prevent="pesanSekarang">Checkout</a>
             <h4 class="mb-4.5 text-xs font-semibold text-white">Informasi</h4>
             <a href="/traceability" class="mb-2.5 block text-[11px] text-[#c8b8ab] no-underline transition-colors duration-300 hover:text-white">Ketertelusuran</a>
             <a href="/login" class="mb-2.5 block text-[11px] text-[#c8b8ab] no-underline transition-colors duration-300 hover:text-white">Masuk</a>
