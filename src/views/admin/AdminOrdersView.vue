@@ -1,6 +1,7 @@
 
 <script setup>
 import { computed, ref, watch } from 'vue'
+import AdminLayout from './AdminLayout.vue'
 
 // Data contoh. Belum terhubung ke Laravel / verifikasi pembayaran.
 const STORAGE_KEY = 'kakao_demo_orders'
@@ -141,96 +142,13 @@ function notReady(feature) {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#f5f7f5] text-gray-800">
-
-    <div class="min-h-screen md:flex">
-
-      <!-- Sidebar -->
-      <aside class="hidden w-64 shrink-0 flex-col bg-[#173f35] text-white md:flex">
-        <div class="border-b border-white/10 px-7 py-6">
-          <a href="/" class="text-2xl font-bold tracking-wide">
-            KAKAO
-          </a>
-
-          <p class="mt-2 text-xs leading-5 tracking-wide text-white/70">
-            SISTEM INFORMASI<br />
-            PRODUSEN KAKAO
-          </p>
-        </div>
-
-        <nav class="flex-1 space-y-2 px-4 py-6" aria-label="Navigasi Admin">
-          <a
-            href="/admin/dashboard"
-            class="block rounded-lg px-4 py-3 text-sm text-white/75 transition hover:bg-white/10 hover:text-white"
-          >
-            Dashboard
-          </a>
-
-          <a
-            href="/admin/customers"
-            class="block rounded-lg px-4 py-3 text-sm text-white/75 transition hover:bg-white/10 hover:text-white"
-          >
-            Pelanggan
-          </a>
-
-          <a
-            href="/admin/products"
-            class="block rounded-lg px-4 py-3 text-sm text-white/75 transition hover:bg-white/10 hover:text-white"
-          >
-            Produk
-          </a>
-
-          <a
-            href="/admin/orders"
-            aria-current="page"
-            class="block rounded-lg bg-[#d5a85b] px-4 py-3 text-sm font-semibold text-[#173f35]"
-          >
-            Pesanan
-          </a>
-
-          <a
-            href="/admin/payments"
-            class="block rounded-lg px-4 py-3 text-sm text-white/75 transition hover:bg-white/10 hover:text-white"
-          >
-            Pembayaran
-          </a>
-
-          <a
-            href="/admin/shipping"
-            class="block rounded-lg px-4 py-3 text-sm text-white/75 transition hover:bg-white/10 hover:text-white"
-          >
-            Pengiriman
-          </a>
-        </nav>
-      </aside>
-
-      <!-- Main content -->
-      <div class="min-w-0 flex-1">
-
-        <!-- Topbar -->
-        <header class="flex items-center justify-between border-b border-gray-200 bg-white px-5 py-4 sm:px-8">
-          <div>
-            <p class="text-xs font-semibold tracking-widest text-gray-400">
-              AREA ADMIN
-            </p>
-
-            <h1 class="mt-1 text-xl font-semibold text-gray-800">
-              Pesanan
-            </h1>
-          </div>
-
-          <div class="text-right">
-            <p class="text-sm font-semibold text-gray-800">
-              Admin KAKAO
-            </p>
-
-            <p class="mt-1 text-xs text-gray-500">
-              Administrator
-            </p>
-          </div>
-        </header>
-
-        <!-- Notifications -->
+  <AdminLayout
+    active-menu="orders"
+    page-title="Pesanan"
+    page-subtitle="Administrator"
+  >
+    <div class="mx-auto max-w-7xl">
+      <!-- Notifications -->
         <div class="space-y-3 px-4 pt-5 sm:px-8">
           <div
             v-if="notice"
@@ -444,82 +362,6 @@ function notReady(feature) {
             </div>
           </section>
         </main>
-      </div>
     </div>
-
-    <!-- Footer -->
-    <footer class="border-t border-gray-200 bg-white">
-
-      <div class="grid grid-cols-1 gap-8 px-5 py-8 sm:px-8 lg:grid-cols-2">
-
-        <!-- Brand -->
-        <div class="max-w-md">
-          <a href="/" class="text-2xl font-bold tracking-wide text-[#28634f]">
-            KAKAO
-          </a>
-
-          <p class="mt-3 text-sm leading-6 text-gray-500">
-            Sistem informasi untuk membantu pengelolaan penjualan kakao secara terstruktur, transparan, dan mudah dipantau.
-          </p>
-        </div>
-
-        <!-- Footer links -->
-        <div class="grid grid-cols-2 gap-6 sm:grid-cols-3">
-
-          <div>
-            <h4 class="mb-3 text-sm font-semibold text-gray-800">
-              Menu
-            </h4>
-
-            <div class="space-y-2">
-              <a href="/admin/dashboard" class="block text-sm text-gray-500 transition hover:text-[#28634f]">
-                Dashboard
-              </a>
-
-              <a href="/admin/products" class="block text-sm text-gray-500 transition hover:text-[#28634f]">
-                Produk
-              </a>
-            </div>
-          </div>
-
-          <div>
-            <h4 class="mb-3 text-sm font-semibold text-gray-800">
-              Admin
-            </h4>
-
-            <div class="space-y-2">
-              <a href="/admin/products/form" class="block text-sm text-gray-500 transition hover:text-[#28634f]">
-                Tambah Produk
-              </a>
-
-              <a href="/admin/orders" class="block text-sm text-gray-500 transition hover:text-[#28634f]">
-                Pesanan
-              </a>
-            </div>
-          </div>
-
-          <div>
-            <h4 class="mb-3 text-sm font-semibold text-gray-800">
-              Informasi
-            </h4>
-
-            <p class="text-sm text-gray-500">
-              Indonesia
-            </p>
-
-            <p class="mt-2 break-all text-sm text-gray-500">
-              info@kakao.com
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Footer bottom -->
-      <div class="flex flex-col gap-2 border-t border-gray-100 px-5 py-5 text-xs text-gray-500 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <p>© 2026 KAKAO</p>
-        <p>Sistem Informasi Manajemen Produsen Kakao</p>
-      </div>
-    </footer>
-
-  </div>
+  </AdminLayout>
 </template>

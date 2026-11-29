@@ -1,6 +1,7 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
+import AdminLayout from './AdminLayout.vue'
 
 const STORAGE_KEY = 'kakao_demo_shipments'
 const shipmentId = new URLSearchParams(window.location.search).get('id')
@@ -399,111 +400,13 @@ function saveShipment() {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#f5f7f2] text-gray-800">
-
-    <!-- Sidebar -->
-    <aside
-      class="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-[#173f35] text-white lg:flex"
-    >
-      <div class="border-b border-white/10 px-6 py-7">
-        <a
-          href="/"
-          class="text-2xl font-bold tracking-widest"
-        >
-          KAKAO
-        </a>
-
-        <p class="mt-2 text-xs leading-5 tracking-wide text-white/70">
-          SISTEM INFORMASI<br />
-          PRODUSEN KAKAO
-        </p>
-      </div>
-
-      <nav
-        class="flex-1 space-y-2 px-4 py-6"
-        aria-label="Navigasi Admin"
-      >
-        <a
-          href="/admin/dashboard"
-          class="block rounded-xl px-4 py-3 text-sm text-white/75 transition hover:bg-white/10 hover:text-white"
-        >
-          Dashboard
-        </a>
-
-        <a
-          href="/admin/customers"
-          class="block rounded-xl px-4 py-3 text-sm text-white/75 transition hover:bg-white/10 hover:text-white"
-        >
-          Pelanggan
-        </a>
-
-        <a
-          href="/admin/products"
-          class="block rounded-xl px-4 py-3 text-sm text-white/75 transition hover:bg-white/10 hover:text-white"
-        >
-          Produk
-        </a>
-
-        <a
-          href="/admin/orders"
-          class="block rounded-xl px-4 py-3 text-sm text-white/75 transition hover:bg-white/10 hover:text-white"
-        >
-          Pesanan
-        </a>
-
-        <a
-          href="/admin/payments"
-          class="block rounded-xl px-4 py-3 text-sm text-white/75 transition hover:bg-white/10 hover:text-white"
-        >
-          Pembayaran
-        </a>
-
-        <a
-          href="/admin/shipping"
-          class="block rounded-xl bg-white/15 px-4 py-3 text-sm font-semibold text-white"
-          aria-current="page"
-        >
-          Pengiriman
-        </a>
-      </nav>
-
-      <div class="border-t border-white/10 px-6 py-5">
-        <p class="text-xs text-white/50">
-          © 2026 KAKAO
-        </p>
-      </div>
-    </aside>
-
-    <!-- Main area -->
-    <div class="lg:pl-64">
-
-      <!-- Topbar -->
-      <header
-        class="flex items-center justify-between border-b border-gray-200 bg-white px-5 py-5 sm:px-8"
-      >
-        <div>
-          <p class="text-xs font-semibold tracking-widest text-[#688477]">
-            ADMIN AREA
-          </p>
-
-          <h1 class="mt-1 text-xl font-bold text-[#173f35] sm:text-2xl">
-            {{ isEditMode ? 'Edit Pengiriman' : 'Form' }}
-          </h1>
-        </div>
-
-        <div class="text-right">
-          <p class="text-sm font-semibold text-gray-800">
-            Admin KAKAO
-          </p>
-
-          <p class="mt-1 text-xs text-gray-500">
-            Administrator
-          </p>
-        </div>
-      </header>
-
-      <!-- Form content -->
-      <main class="mx-auto max-w-5xl px-4 py-8 sm:px-8">
+  <AdminLayout
+    active-menu="shipping"
+    :page-title="pageTitle"
+    page-subtitle="Administrator"
+  >
+    <!-- Form content -->
+    <main class="mx-auto max-w-5xl px-4 py-8 sm:px-8">
 
         <section
           class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm"
@@ -778,18 +681,5 @@ function saveShipment() {
         </section>
 
       </main>
-
-      <!-- Footer -->
-      <footer
-        class="flex flex-col gap-2 border-t border-gray-200 bg-white px-5 py-5 text-center text-xs text-gray-500 sm:flex-row sm:justify-between sm:px-8"
-      >
-        <p>© 2026 KAKAO</p>
-
-        <p>
-          Sistem Informasi Penjualan dan Pemesanan Kakao
-        </p>
-      </footer>
-
-    </div>
-  </div>
+  </AdminLayout>
 </template>

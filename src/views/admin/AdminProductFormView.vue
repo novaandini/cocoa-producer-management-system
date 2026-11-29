@@ -1,6 +1,7 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
+import AdminLayout from './AdminLayout.vue'
 
 // Mode frontend sementara. Ubah ke false saat Laravel dan API sudah siap.
 const USE_DEMO_DATA = true
@@ -270,91 +271,13 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#f5f7f5] text-gray-800">
-
-    <!-- Sidebar -->
-    <aside class="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-[#173f35] text-white md:flex">
-      <div class="border-b border-white/10 px-7 py-6">
-        <a href="/" class="text-2xl font-bold tracking-wide">
-          KAKAO
-        </a>
-        <p class="mt-2 text-xs leading-5 tracking-wide text-white/70">
-          SISTEM INFORMASI<br />
-          PRODUSEN KAKAO
-        </p>
-      </div>
-
-      <nav class="flex-1 space-y-2 px-4 py-6">
-        <a
-          href="/admin/dashboard"
-          class="block rounded-lg px-4 py-3 text-sm text-white/75 transition hover:bg-white/10 hover:text-white"
-        >
-          Dashboard
-        </a>
-
-        <a
-          href="/admin/customers"
-          class="block rounded-lg px-4 py-3 text-sm text-white/75 transition hover:bg-white/10 hover:text-white"
-        >
-          Pelanggan
-        </a>
-
-        <a
-          href="/admin/products/form"
-          class="block rounded-lg bg-[#d5a85b] px-4 py-3 text-sm font-semibold text-[#173f35]"
-        >
-          Produk
-        </a>
-
-        <a
-          href="/admin/orders"
-          class="block rounded-lg px-4 py-3 text-sm text-white/75 transition hover:bg-white/10 hover:text-white"
-        >
-          Pesanan
-        </a>
-
-        <a
-          href="/admin/payments"
-          class="block rounded-lg px-4 py-3 text-sm text-white/75 transition hover:bg-white/10 hover:text-white"
-        >
-          Pembayaran
-        </a>
-
-        <a
-          href="/admin/shipping"
-          class="block rounded-lg px-4 py-3 text-sm text-white/75 transition hover:bg-white/10 hover:text-white"
-        >
-          Pengiriman
-        </a>
-      </nav>
-    </aside>
-
-    <!-- Main area -->
-    <div class="md:ml-64">
-
-      <!-- Topbar -->
-      <header class="flex items-center justify-between border-b border-gray-200 bg-white px-5 py-4 sm:px-8">
-        <div>
-          <p class="text-xs font-semibold tracking-widest text-gray-400">
-            ADMIN AREA
-          </p>
-          <h1 class="mt-1 text-xl font-semibold text-gray-800">
-            {{ isEditMode ? 'Edit Produk' : 'Form' }}
-          </h1>
-        </div>
-
-        <div class="text-right">
-          <p class="text-sm font-semibold text-gray-800">
-            Admin KAKAO
-          </p>
-          <p class="mt-1 text-xs text-gray-500">
-            Administrator
-          </p>
-        </div>
-      </header>
-
-      <!-- Content -->
-      <main class="px-4 py-6 sm:px-8 sm:py-8">
+  <AdminLayout
+    active-menu="products"
+    :page-title="isEditMode ? 'Edit Produk' : 'Tambah Produk'"
+    page-subtitle="Administrator"
+  >
+    <!-- Content -->
+    <main class="px-4 py-6 sm:px-8 sm:py-8">
         <section class="mx-auto max-w-5xl">
 
           <!-- Page heading -->
@@ -622,15 +545,5 @@ onMounted(() => {
           </div>
         </section>
       </main>
-
-      <!-- Footer -->
-      <footer class="mt-8 border-t border-gray-200 bg-white px-5 py-5 sm:px-8">
-        <div class="flex flex-col gap-2 text-xs text-gray-500 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 KAKAO</p>
-          <p>Sistem Informasi Penjualan dan Pemesanan Kakao</p>
-        </div>
-      </footer>
-
-    </div>
-  </div>
+  </AdminLayout>
 </template>

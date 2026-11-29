@@ -1,6 +1,7 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
+import AdminLayout from './AdminLayout.vue'
 
 const STORAGE_KEY = 'kakao_demo_accounts'
 const params = new URLSearchParams(window.location.search)
@@ -168,102 +169,13 @@ function belumTersedia(nama) {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-100 text-gray-800">
-
-    <!-- Sidebar -->
-    <aside class="fixed inset-y-0 left-0 z-30 flex w-64 flex-col bg-[#174C35] text-white">
-      <div class="border-b border-white/10 px-6 py-6">
-        <a href="/" class="text-2xl font-bold tracking-wide">
-          KAKAO
-        </a>
-
-        <p class="mt-2 text-xs leading-5 tracking-wider text-white/70">
-          SISTEM INFORMASI<br />
-          PRODUSEN KAKAO
-        </p>
-      </div>
-
-      <nav class="flex-1 space-y-1 px-4 py-6" aria-label="Navigasi Admin">
-        <a
-          href="/admin/dashboard"
-          class="block rounded-lg px-4 py-3 text-sm font-medium text-white/80 transition hover:bg-white/10 hover:text-white"
-        >
-          Dashboard
-        </a>
-
-        <a
-          href="/admin/customers"
-          class="block rounded-lg bg-white/15 px-4 py-3 text-sm font-semibold text-white"
-          aria-current="page"
-        >
-          Pelanggan
-        </a>
-
-        <a
-          href="/admin/products"
-          class="block rounded-lg px-4 py-3 text-sm font-medium text-white/80 transition hover:bg-white/10 hover:text-white"
-        >
-          Produk
-        </a>
-
-        <a
-          href="/admin/orders"
-          class="block rounded-lg px-4 py-3 text-sm font-medium text-white/80 transition hover:bg-white/10 hover:text-white"
-        >
-          Pesanan
-        </a>
-
-        <a
-          href="/admin/payments"
-          class="block rounded-lg px-4 py-3 text-sm font-medium text-white/80 transition hover:bg-white/10 hover:text-white"
-        >
-          Pembayaran
-        </a>
-
-        <a
-          href="/admin/shipping"
-          class="block rounded-lg px-4 py-3 text-sm font-medium text-white/80 transition hover:bg-white/10 hover:text-white"
-        >
-          Pengiriman
-        </a>
-      </nav>
-
-      <div class="border-t border-white/10 px-6 py-4 text-xs text-white/50">
-        © 2026 KAKAO
-      </div>
-    </aside>
-
-    <!-- Topbar -->
-    <header class="ml-64 flex min-h-[88px] items-center justify-between border-b border-gray-200 bg-white px-8">
-      <div>
-        <p class="text-xs font-semibold tracking-widest text-gray-400">
-          ADMIN AREA
-        </p>
-
-        <h1 class="mt-1 text-xl font-bold text-gray-800">
-          {{ isEditMode ? 'Edit Akun' : 'Form' }}
-        </h1>
-      </div>
-
-      <div class="flex items-center gap-3">
-        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-[#174C35] text-sm font-bold text-white">
-          A
-        </div>
-
-        <div>
-          <p class="text-sm font-semibold text-gray-800">
-            Admin KAKAO
-          </p>
-
-          <p class="text-xs text-gray-500">
-            Administrator
-          </p>
-        </div>
-      </div>
-    </header>
-
+  <AdminLayout
+    active-menu="customers"
+    :page-title="title"
+    page-subtitle="Administrator"
+  >
     <!-- Main content -->
-    <main class="ml-64 px-8 py-8">
+    <main class="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
       <section class="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
 
         <!-- Form heading -->
@@ -432,11 +344,5 @@ function belumTersedia(nama) {
         </div>
       </section>
     </main>
-
-    <!-- Footer -->
-    <footer class="ml-64 flex flex-col gap-2 border-t border-gray-200 bg-white px-8 py-5 text-xs text-gray-400 sm:flex-row sm:items-center sm:justify-between">
-      <p>© 2026 KAKAO</p>
-      <p>Sistem Informasi Penjualan dan Pemesanan Kakao</p>
-    </footer>
-  </div>
+  </AdminLayout>
 </template>

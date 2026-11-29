@@ -1,6 +1,7 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import AdminLayout from './AdminLayout.vue'
 
 // Data contoh pengiriman
 const seedShipments = [
@@ -193,254 +194,218 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#f7f8f6] font-sans text-[#332116]">
-    <!-- Sidebar -->
-    <aside class="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-[#fffdf9] px-6 py-7 shadow-sm lg:flex">
-      <div class="mb-10">
-        <a href="/" class="text-2xl font-extrabold tracking-wide text-[#6b4328]">KAKAO</a>
-        <p class="mt-2 text-xs leading-5 tracking-wide text-[#8b7766]">
-          SISTEM INFORMASI<br>PRODUSEN KAKAO
-        </p>
-      </div>
+  <AdminLayout
+    active-menu="shipping"
+    page-title="Pengiriman"
+    page-subtitle="Pengiriman"
+  >
+    <main class="mx-auto max-w-7xl px-4 py-6 sm:px-8 sm:py-8">
+      <p class="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-800" role="note">
+        Mode demo frontend — data pengiriman disimpan pada browser ini, belum terhubung ke Laravel.
+      </p>
 
-      <nav class="flex flex-col gap-2" aria-label="Navigasi Admin">
-        <a href="/admin/dashboard" class="rounded-lg px-4 py-3 text-sm font-medium text-[#725d4b] transition hover:bg-[#f3ece3]">Dashboard</a>
-        <a href="/admin/customers" class="rounded-lg px-4 py-3 text-sm font-medium text-[#725d4b] transition hover:bg-[#f3ece3]">Pelanggan</a>
-        <a href="/admin/products" class="rounded-lg px-4 py-3 text-sm font-medium text-[#725d4b] transition hover:bg-[#f3ece3]">Produk</a>
-        <a href="/admin/orders" class="rounded-lg px-4 py-3 text-sm font-medium text-[#725d4b] transition hover:bg-[#f3ece3]">Pesanan</a>
-        <a href="/admin/payments" class="rounded-lg px-4 py-3 text-sm font-medium text-[#725d4b] transition hover:bg-[#f3ece3]">Pembayaran</a>
-        <a href="/admin/shipping" class="rounded-lg bg-[#6b4328] px-4 py-3 text-sm font-semibold text-white shadow-sm" aria-current="page">Pengiriman</a>
-      </nav>
-    </aside>
+      <p v-if="errorMessage" class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+        {{ errorMessage }}
+      </p>
 
-    <div class="min-h-screen lg:ml-64">
-      <!-- Topbar -->
-      <header class="flex flex-col justify-between gap-4 border-b border-[#eadfd5] bg-[#fffdf9] px-5 py-5 sm:flex-row sm:items-center sm:px-8">
-        <div>
-          <p class="text-xs font-semibold tracking-[0.18em] text-[#a17c5b]">ADMIN AREA</p>
-          <h1 class="mt-1 text-2xl font-bold text-[#332116]">Pengiriman</h1>
+      <!-- Statistik -->
+      <section class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Statistik Pengiriman">
+        <div v-for="stat in stats" :key="stat.category" class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+          <p class="text-sm text-gray-500">{{ stat.category }}</p>
+          <h3 class="mt-3 text-2xl font-bold text-[#173f35]">{{ stat.value }}</h3>
+        </div>
+      </section>
+
+      <!-- Tabel pengiriman -->
+      <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+        <div class="border-b border-gray-100 px-5 py-5 sm:px-6">
+          <h2 class="text-xl font-bold text-[#173f35]">Pengiriman</h2>
+          <div class="mt-2 flex items-center gap-2 text-xs text-gray-500">
+            <span>Admin</span>
+            <span>›</span>
+            <strong class="font-semibold text-[#28634f]">Pengiriman</strong>
+          </div>
         </div>
 
-        <div class="flex flex-col sm:items-end">
-          <strong class="text-sm text-[#493321]">Admin KAKAO</strong>
-          <span class="mt-1 text-xs text-[#8b7766]">Pengiriman</span>
-        </div>
-      </header>
+        <!-- Filter dan pencarian -->
+        <section class="flex flex-col gap-4 px-5 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between" aria-label="Pencarian dan jumlah data pengiriman">
+          <label class="flex items-center gap-2 text-sm text-gray-600">
+            Tampilkan
+            <select v-model.number="itemsPerPage" aria-label="Jumlah baris per halaman" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 outline-none focus:border-[#386b50] focus:ring-2 focus:ring-[#386b50]/20">
+              <option :value="5">5</option>
+              <option :value="10">10</option>
+              <option :value="25">25</option>
+              <option :value="50">50</option>
+            </select>
+            <span>data</span>
+          </label>
 
-      <main class="px-5 py-6 sm:px-8">
-        <p class="mb-4 rounded-lg border border-[#ead5b8] bg-[#fff4e8] px-4 py-3 text-sm leading-6 text-[#855b31]" role="note">
-          Mode demo frontend — data pengiriman disimpan pada browser ini, belum terhubung ke Laravel.
-        </p>
-
-        <p v-if="errorMessage" class="mb-4 rounded-lg border border-[#efcaca] bg-[#fff0f0] px-4 py-3 text-sm text-[#a33c3c]" role="alert">
-          {{ errorMessage }}
-        </p>
-
-        <!-- Statistik -->
-        <section class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Statistik Pengiriman">
-          <div v-for="stat in stats" :key="stat.category" class="rounded-xl border border-[#eadfd5] bg-white p-5 shadow-sm">
-            <p class="text-sm text-[#8b7766]">{{ stat.category }}</p>
-            <h3 class="mt-3 text-2xl font-bold text-[#6b4328]">{{ stat.value }}</h3>
-          </div>
-        </section>
-
-        <!-- Tabel pengiriman -->
-        <section class="overflow-hidden rounded-xl border border-[#eadfd5] bg-white shadow-sm">
-          <div class="border-b border-[#f0e7de] px-5 py-5 sm:px-6">
-            <h2 class="text-xl font-bold text-[#332116]">Pengiriman</h2>
-            <div class="mt-2 flex items-center gap-2 text-xs text-[#9a8878]">
-              <span>Admin</span>
-              <span>›</span>
-              <strong class="font-semibold text-[#6b4328]">Pengiriman</strong>
-            </div>
-          </div>
-
-          <!-- Filter dan pencarian -->
-          <section class="flex flex-col gap-4 px-5 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between" aria-label="Pencarian dan jumlah data pengiriman">
-            <label class="flex items-center gap-2 text-sm text-[#725d4b]">
-              Tampilkan
-              <select v-model.number="itemsPerPage" aria-label="Jumlah baris per halaman" class="rounded-md border border-[#dfd2c5] bg-white px-3 py-2 text-sm text-[#493321] outline-none focus:border-[#9b704b] focus:ring-2 focus:ring-[#ead5b8]">
-                <option :value="5">5</option>
-                <option :value="10">10</option>
-                <option :value="25">25</option>
-                <option :value="50">50</option>
-              </select>
-              <span>data</span>
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <label class="flex min-w-0 items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 focus-within:border-[#386b50] focus-within:ring-2 focus-within:ring-[#386b50]/20 sm:w-64">
+              <span aria-hidden="true" class="text-lg text-gray-400">⌕</span>
+              <input v-model="search" type="search" placeholder="Cari pengiriman..." aria-label="Cari pengiriman" class="w-full bg-transparent text-sm text-gray-800 outline-none placeholder:text-gray-400">
             </label>
 
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <label class="flex min-w-0 items-center gap-2 rounded-md border border-[#dfd2c5] px-3 py-2 focus-within:border-[#9b704b] focus-within:ring-2 focus-within:ring-[#ead5b8] sm:w-64">
-                <span aria-hidden="true" class="text-lg text-[#9a8878]">⌕</span>
-                <input v-model="search" type="search" placeholder="Cari pengiriman..." aria-label="Cari pengiriman" class="w-full bg-transparent text-sm text-[#493321] outline-none placeholder:text-[#b4a596]">
-              </label>
-
-              <a href="/admin/shipping/form" class="inline-flex items-center justify-center rounded-md bg-[#6b4328] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#54331f]">
-                + Tambah
-              </a>
-            </div>
-          </section>
-
-          <!-- Tabel -->
-          <div class="overflow-x-auto">
-            <table class="w-full min-w-[760px] border-collapse text-left">
-              <thead class="bg-[#faf6f1]">
-                <tr>
-                  <th v-for="column in [
-                    { key: 'order_id', label: 'ID PEMESANAN' },
-                    { key: 'tracking_number', label: 'NOMOR PELACAKAN' },
-                    { key: 'shipped_date', label: 'TANGGAL PENGIRIMAN' },
-                    { key: 'estimated_delivery', label: 'PERKIRAAN SELESAI' }
-                  ]" :key="column.key" class="border-b border-[#eadfd5] px-5 py-4 text-xs font-bold tracking-wide text-[#8b7766]">
-                    <button type="button" class="inline-flex items-center gap-2 whitespace-nowrap transition hover:text-[#6b4328]" :aria-label="`Urutkan ${column.label}`" @click="toggleSort(column.key)">
-                      {{ column.label }}
-                      <span class="text-[#b29b85]">{{ sortSymbol(column.key) }}</span>
-                    </button>
-                  </th>
-                  <th class="border-b border-[#eadfd5] px-5 py-4 text-right text-xs font-bold tracking-wide text-[#8b7766]">AKSI</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                <tr v-for="shipment in pagedShipments" :key="shipment.id" class="border-b border-[#f0e7de] transition hover:bg-[#fdfaf6]">
-                  <td class="px-5 py-4 text-sm font-semibold text-[#493321]">{{ shipment.order_id || '-' }}</td>
-                  <td class="px-5 py-4 text-sm text-[#8b7766]">{{ shipment.tracking_number || '-' }}</td>
-                  <td class="px-5 py-4 text-sm text-[#8b7766]">{{ displayDate(shipment.shipped_date) }}</td>
-                  <td class="px-5 py-4 text-sm text-[#8b7766]">{{ displayDate(shipment.estimated_delivery) }}</td>
-                  <td class="px-5 py-4 text-right">
-                    <button type="button" class="rounded-md border border-[#d9c4ae] px-3 py-1.5 text-xs font-semibold text-[#6b4328] transition hover:bg-[#f3ece3]" @click="openDetail(shipment)">
-                      Detail
-                    </button>
-                  </td>
-                </tr>
-
-                <tr v-if="pagedShipments.length === 0">
-                  <td colspan="5" class="px-5 py-10 text-center text-sm text-[#9a8878]">
-                    Tidak ada pengiriman yang sesuai.
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <!-- Pagination -->
-          <div class="flex flex-col gap-4 border-t border-[#f0e7de] px-5 py-4 text-sm text-[#8b7766] sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <span>
-              Menampilkan {{ startItem }} sampai {{ endItem }} dari {{ totalItems }} pengiriman
-            </span>
-
-            <div class="flex items-center gap-1" aria-label="Navigasi halaman">
-              <button type="button" aria-label="Halaman sebelumnya" :disabled="currentPage <= 1" class="flex h-8 min-w-8 items-center justify-center rounded-md border border-[#dfd2c5] px-2 transition hover:bg-[#f3ece3] disabled:cursor-not-allowed disabled:opacity-40" @click="goToPage(currentPage - 1)">
-                ‹
-              </button>
-
-              <button v-for="page in pageNumbers" :key="page" type="button" :class="page === currentPage ? 'bg-[#6b4328] text-white border-[#6b4328]' : 'border-[#dfd2c5] text-[#725d4b] hover:bg-[#f3ece3]'" class="flex h-8 min-w-8 items-center justify-center rounded-md border px-2 transition" :aria-current="page === currentPage ? 'page' : undefined" @click="goToPage(page)">
-                {{ page }}
-              </button>
-
-              <button type="button" aria-label="Halaman selanjutnya" :disabled="currentPage >= totalPages" class="flex h-8 min-w-8 items-center justify-center rounded-md border border-[#dfd2c5] px-2 transition hover:bg-[#f3ece3] disabled:cursor-not-allowed disabled:opacity-40" @click="goToPage(currentPage + 1)">
-                ›
-              </button>
-            </div>
+            <a href="/admin/shipping/form" class="inline-flex items-center justify-center rounded-lg bg-[#386b50] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#28533d]">
+              + Tambah
+            </a>
           </div>
         </section>
-      </main>
 
-      <!-- Footer -->
-      <footer class="flex flex-col gap-1 border-t border-[#eadfd5] bg-[#fffdf9] px-5 py-5 text-xs text-[#9a8878] sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <p>© 2026 KAKAO</p>
-        <p>Sistem Informasi Penjualan dan Pemesanan Kakao</p>
-      </footer>
-    </div>
+        <!-- Tabel -->
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[760px] border-collapse text-left">
+            <thead class="bg-gray-50">
+              <tr>
+                <th v-for="column in [
+                  { key: 'order_id', label: 'ID PEMESANAN' },
+                  { key: 'tracking_number', label: 'NOMOR PELACAKAN' },
+                  { key: 'shipped_date', label: 'TANGGAL PENGIRIMAN' },
+                  { key: 'estimated_delivery', label: 'PERKIRAAN SELESAI' }
+                ]" :key="column.key" class="border-b border-gray-100 px-5 py-4 text-xs font-bold tracking-wide text-gray-500">
+                  <button type="button" class="inline-flex items-center gap-2 whitespace-nowrap transition hover:text-[#173f35]" :aria-label="`Urutkan ${column.label}`" @click="toggleSort(column.key)">
+                    {{ column.label }}
+                    <span class="text-gray-400">{{ sortSymbol(column.key) }}</span>
+                  </button>
+                </th>
+                <th class="border-b border-gray-100 px-5 py-4 text-right text-xs font-bold tracking-wide text-gray-500">AKSI</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr v-for="shipment in pagedShipments" :key="shipment.id" class="border-b border-gray-100 transition hover:bg-gray-50/70">
+                <td class="px-5 py-4 text-sm font-semibold text-gray-800">{{ shipment.order_id || '-' }}</td>
+                <td class="px-5 py-4 text-sm text-gray-600">{{ shipment.tracking_number || '-' }}</td>
+                <td class="px-5 py-4 text-sm text-gray-600">{{ displayDate(shipment.shipped_date) }}</td>
+                <td class="px-5 py-4 text-sm text-gray-600">{{ displayDate(shipment.estimated_delivery) }}</td>
+                <td class="px-5 py-4 text-right">
+                  <button type="button" class="rounded-lg border border-[#386b50]/30 px-3 py-1.5 text-xs font-semibold text-[#386b50] transition hover:bg-[#386b50]/10" @click="openDetail(shipment)">
+                    Detail
+                  </button>
+                </td>
+              </tr>
+
+              <tr v-if="pagedShipments.length === 0">
+                <td colspan="5" class="px-5 py-10 text-center text-sm text-gray-500">
+                  Tidak ada pengiriman yang sesuai.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="flex flex-col gap-4 border-t border-gray-100 px-5 py-4 text-sm text-gray-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <span>
+            Menampilkan {{ startItem }} sampai {{ endItem }} dari {{ totalItems }} pengiriman
+          </span>
+
+          <div class="flex items-center gap-1" aria-label="Navigasi halaman">
+            <button type="button" aria-label="Halaman sebelumnya" :disabled="currentPage <= 1" class="flex h-8 min-w-8 items-center justify-center rounded-lg border border-gray-200 px-2 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40" @click="goToPage(currentPage - 1)">
+              ‹
+            </button>
+
+            <button v-for="page in pageNumbers" :key="page" type="button" :class="page === currentPage ? 'border-[#386b50] bg-[#386b50] text-white' : 'border-gray-200 text-gray-600 hover:bg-gray-50'" class="flex h-8 min-w-8 items-center justify-center rounded-lg border px-2 transition" :aria-current="page === currentPage ? 'page' : undefined" @click="goToPage(page)">
+              {{ page }}
+            </button>
+
+            <button type="button" aria-label="Halaman selanjutnya" :disabled="currentPage >= totalPages" class="flex h-8 min-w-8 items-center justify-center rounded-lg border border-gray-200 px-2 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40" @click="goToPage(currentPage + 1)">
+              ›
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
 
     <!-- Modal detail -->
     <div v-if="selectedShipment" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]" @click.self="closeDetail">
-      <section class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-5 shadow-2xl sm:p-7" role="dialog" aria-modal="true" aria-labelledby="shipping-detail-title">
-        <div class="mb-5 flex items-start justify-between border-b border-[#f0e7de] pb-4">
+      <section class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-7" role="dialog" aria-modal="true" aria-labelledby="shipping-detail-title">
+        <div class="mb-5 flex items-start justify-between border-b border-gray-100 pb-4">
           <div>
-            <p class="text-xs font-semibold tracking-[0.18em] text-[#a17c5b]">DETAIL PENGIRIMAN</p>
-            <h2 id="shipping-detail-title" class="mt-2 text-xl font-bold text-[#332116]">
+            <p class="text-xs font-semibold tracking-[0.18em] text-[#688477]">DETAIL PENGIRIMAN</p>
+            <h2 id="shipping-detail-title" class="mt-2 text-xl font-bold text-[#173f35]">
               {{ selectedShipment.id }}
             </h2>
           </div>
 
-          <button type="button" class="rounded-full px-2 text-2xl leading-none text-[#8b7766] transition hover:bg-[#f3ece3] hover:text-[#493321]" aria-label="Tutup detail" @click="closeDetail">
+          <button type="button" class="rounded-full px-2 text-2xl leading-none text-gray-400 transition hover:bg-gray-100 hover:text-gray-700" aria-label="Tutup detail" @click="closeDetail">
             ×
           </button>
         </div>
 
         <dl class="grid grid-cols-1 gap-0 sm:grid-cols-2">
-          <div class="border-b border-[#f0e7de] py-3 sm:pr-5">
-            <dt class="text-xs text-[#9a8878]">ID Pesanan</dt>
-            <dd class="mt-1 break-words text-sm font-semibold text-[#493321]">{{ selectedShipment.order_id }}</dd>
+          <div class="border-b border-gray-100 py-3 sm:pr-5">
+            <dt class="text-xs text-gray-500">ID Pesanan</dt>
+            <dd class="mt-1 break-words text-sm font-semibold text-gray-800">{{ selectedShipment.order_id }}</dd>
           </div>
 
-          <div class="border-b border-[#f0e7de] py-3 sm:pl-5">
-            <dt class="text-xs text-[#9a8878]">Pelanggan</dt>
-            <dd class="mt-1 break-words text-sm font-semibold text-[#493321]">{{ selectedShipment.customer_name || '-' }}</dd>
+          <div class="border-b border-gray-100 py-3 sm:pl-5">
+            <dt class="text-xs text-gray-500">Pelanggan</dt>
+            <dd class="mt-1 break-words text-sm font-semibold text-gray-800">{{ selectedShipment.customer_name || '-' }}</dd>
           </div>
 
-          <div class="border-b border-[#f0e7de] py-3 sm:pr-5">
-            <dt class="text-xs text-[#9a8878]">Status Pengiriman</dt>
-            <dd class="mt-1 break-words text-sm font-semibold text-[#493321]">{{ shipmentStatus(selectedShipment.status) }}</dd>
+          <div class="border-b border-gray-100 py-3 sm:pr-5">
+            <dt class="text-xs text-gray-500">Status Pengiriman</dt>
+            <dd class="mt-1 break-words text-sm font-semibold text-gray-800">{{ shipmentStatus(selectedShipment.status) }}</dd>
           </div>
 
-          <div class="border-b border-[#f0e7de] py-3 sm:pl-5">
-            <dt class="text-xs text-[#9a8878]">Asal</dt>
-            <dd class="mt-1 break-words text-sm font-semibold text-[#493321]">{{ selectedShipment.origin || '-' }}</dd>
+          <div class="border-b border-gray-100 py-3 sm:pl-5">
+            <dt class="text-xs text-gray-500">Asal</dt>
+            <dd class="mt-1 break-words text-sm font-semibold text-gray-800">{{ selectedShipment.origin || '-' }}</dd>
           </div>
 
-          <div class="border-b border-[#f0e7de] py-3 sm:pr-5">
-            <dt class="text-xs text-[#9a8878]">Tujuan</dt>
-            <dd class="mt-1 break-words text-sm font-semibold text-[#493321]">{{ selectedShipment.destination || '-' }}</dd>
+          <div class="border-b border-gray-100 py-3 sm:pr-5">
+            <dt class="text-xs text-gray-500">Tujuan</dt>
+            <dd class="mt-1 break-words text-sm font-semibold text-gray-800">{{ selectedShipment.destination || '-' }}</dd>
           </div>
 
-          <div class="border-b border-[#f0e7de] py-3 sm:pl-5">
-            <dt class="text-xs text-[#9a8878]">Kurir / Layanan</dt>
-            <dd class="mt-1 break-words text-sm font-semibold text-[#493321]">
+          <div class="border-b border-gray-100 py-3 sm:pl-5">
+            <dt class="text-xs text-gray-500">Kurir / Layanan</dt>
+            <dd class="mt-1 break-words text-sm font-semibold text-gray-800">
               {{ selectedShipment.courier || '-' }} / {{ selectedShipment.service || '-' }}
             </dd>
           </div>
 
-          <div class="border-b border-[#f0e7de] py-3 sm:pr-5">
-            <dt class="text-xs text-[#9a8878]">Nomor Pelacakan</dt>
-            <dd class="mt-1 break-words text-sm font-semibold text-[#493321]">{{ selectedShipment.tracking_number || '-' }}</dd>
+          <div class="border-b border-gray-100 py-3 sm:pr-5">
+            <dt class="text-xs text-gray-500">Nomor Pelacakan</dt>
+            <dd class="mt-1 break-words text-sm font-semibold text-gray-800">{{ selectedShipment.tracking_number || '-' }}</dd>
           </div>
 
-          <div class="border-b border-[#f0e7de] py-3 sm:pl-5">
-            <dt class="text-xs text-[#9a8878]">Berat</dt>
-            <dd class="mt-1 break-words text-sm font-semibold text-[#493321]">
+          <div class="border-b border-gray-100 py-3 sm:pl-5">
+            <dt class="text-xs text-gray-500">Berat</dt>
+            <dd class="mt-1 break-words text-sm font-semibold text-gray-800">
               {{ selectedShipment.weight == null ? '-' : `${selectedShipment.weight} kg` }}
             </dd>
           </div>
 
-          <div class="border-b border-[#f0e7de] py-3 sm:pr-5">
-            <dt class="text-xs text-[#9a8878]">Biaya Pengiriman</dt>
-            <dd class="mt-1 break-words text-sm font-semibold text-[#493321]">
+          <div class="border-b border-gray-100 py-3 sm:pr-5">
+            <dt class="text-xs text-gray-500">Biaya Pengiriman</dt>
+            <dd class="mt-1 break-words text-sm font-semibold text-gray-800">
               {{ formatCurrency(selectedShipment.shipping_cost) }}
             </dd>
           </div>
 
-          <div class="border-b border-[#f0e7de] py-3 sm:pl-5">
-            <dt class="text-xs text-[#9a8878]">Tanggal Pengiriman</dt>
-            <dd class="mt-1 break-words text-sm font-semibold text-[#493321]">
+          <div class="border-b border-gray-100 py-3 sm:pl-5">
+            <dt class="text-xs text-gray-500">Tanggal Pengiriman</dt>
+            <dd class="mt-1 break-words text-sm font-semibold text-gray-800">
               {{ displayDate(selectedShipment.shipped_date) }}
             </dd>
           </div>
 
-          <div class="border-b border-[#f0e7de] py-3 sm:pr-5">
-            <dt class="text-xs text-[#9a8878]">Perkiraan Selesai</dt>
-            <dd class="mt-1 break-words text-sm font-semibold text-[#493321]">
+          <div class="border-b border-gray-100 py-3 sm:pr-5">
+            <dt class="text-xs text-gray-500">Perkiraan Selesai</dt>
+            <dd class="mt-1 break-words text-sm font-semibold text-gray-800">
               {{ displayDate(selectedShipment.estimated_delivery) }}
             </dd>
           </div>
         </dl>
 
         <div class="mt-6 flex justify-end">
-          <button type="button" class="rounded-md bg-[#6b4328] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#54331f]" @click="closeDetail">
+          <button type="button" class="rounded-lg bg-[#386b50] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#28533d]" @click="closeDetail">
             Tutup
           </button>
         </div>
       </section>
     </div>
-  </div>
+  </AdminLayout>
 </template>
