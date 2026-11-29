@@ -1,13 +1,15 @@
 <script setup>
-import homeview from './views/customer/homeview.vue'
-import productsview from './views/customer/ProductsView.vue'
-import ProductDetailView from './views/customer/ProductDetailView.vue'
+import HomeView from './views/public/HomeView.vue'
+import AboutView from './views/public/AboutView.vue'
+import ProductsView from './views/public/ProductsView.vue'
+import ProductDetailView from './views/public/ProductDetailView.vue'
+import CartView from './views/public/CartView.vue'
+import LoginView from './views/public/LoginView.vue'
+import RegisterView from './views/public/RegisterView.vue'
+
 import CheckoutView from './views/customer/CheckoutView.vue'
 import PaymentView from './views/customer/PaymentView.vue'
 import TraceabilityView from './views/customer/TraceabilityView.vue'
-
-import LoginView from './views/auth/LoginView.vue'
-import RegisterView from './views/auth/RegisterView.vue'
 
 import DashboardView from './views/admin/DashboardView.vue'
 import AdminProductsView from './views/admin/AdminProductsView.vue'
@@ -28,34 +30,31 @@ const path = window.location.pathname.replace(/\/$/, '') || '/'
 <template>
   <!-- ADMIN -->
   <DashboardView v-if="path === '/admin/dashboard' || path === '/admin'" />
-
   <AdminProductsView v-else-if="path === '/admin/products'" />
   <AdminProductFormView v-else-if="path === '/admin/products/form'" />
-
   <AdminBatches v-else-if="path === '/admin/batches'" />
   <AdminQualityControl v-else-if="path === '/admin/qc' || path === '/admin/quality-control'" />
-
   <AdminOrdersView v-else-if="path === '/admin/orders'" />
   <AdminPaymentsView v-else-if="path === '/admin/payments'" />
-
   <AdminShippingView v-else-if="path === '/admin/shipping'" />
   <AdminShippingFormView v-else-if="path === '/admin/shipping/form'" />
-
   <AdminCustomersView v-else-if="path === '/admin/customers'" />
   <AdminCustomerFormView v-else-if="path === '/admin/customers/form'" />
-
   <AdminReportsView v-else-if="path === '/admin/reports'" />
 
-  <!-- AUTH -->
+  <!-- AUTH: halaman Public -->
   <RegisterView v-else-if="path === '/register'" />
   <LoginView v-else-if="path === '/login'" />
 
   <!-- CUSTOMER -->
   <CheckoutView v-else-if="path === '/checkout'" />
   <ProductDetailView v-else-if="path === '/detail-product'" />
-  <productsview v-else-if="path === '/products'" />
+  <CartView v-else-if="path === '/cart'" />
+  <ProductsView v-else-if="path === '/products'" />
   <PaymentView v-else-if="path === '/payment'" />
   <TraceabilityView v-else-if="path === '/traceability'" />
 
-  <homeview v-else />
+  <!-- PUBLIC: Tentang Kami & Home -->
+  <AboutView v-else-if="path === '/about'" />
+  <HomeView v-else />
 </template>
