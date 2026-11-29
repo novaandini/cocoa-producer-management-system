@@ -3,10 +3,8 @@
 import { computed, reactive, ref } from 'vue'
 
 // ==========================================
-// 1. DATA PRODUK DAN HARGA SIMULASI
+// 1. DATA PRODUK SIMULASI
 // ==========================================
-// Nanti cukup ubah angka price_per_kg jika
-// harga jual kakao sudah ditentukan.
 
 const products = {
   a: {
@@ -151,9 +149,24 @@ const form = reactive({
 // ==========================================
 
 const shippingOptions = [
-  { id: 'regular', name: 'Reguler', description: 'Estimasi 3–5 hari', cost: 15000 },
-  { id: 'express', name: 'Express', description: 'Estimasi 1–2 hari', cost: 25000 },
-  { id: 'cargo', name: 'Kargo', description: 'Untuk pengiriman jumlah besar', cost: 35000 }
+  {
+    id: 'regular',
+    name: 'Reguler',
+    description: 'Estimasi 3–5 hari',
+    cost: 15000
+  },
+  {
+    id: 'express',
+    name: 'Express',
+    description: 'Estimasi 1–2 hari',
+    cost: 25000
+  },
+  {
+    id: 'cargo',
+    name: 'Kargo',
+    description: 'Untuk pengiriman jumlah besar',
+    cost: 35000
+  }
 ]
 
 const selectedShippingId = ref('regular')
@@ -192,7 +205,8 @@ function submitOrder() {
   errorMessage.value = ''
 
   if (!product.value) {
-    errorMessage.value = 'Produk tidak ditemukan. Silakan pilih produk kembali.'
+    errorMessage.value =
+      'Produk tidak ditemukan. Silakan pilih produk kembali.'
     return
   }
 
@@ -280,11 +294,11 @@ function submitOrder() {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#fffdf9] font-[Arial,Helvetica,sans-serif] text-[#3b2416]">
+  <div class="min-h-screen bg-[#faf8f5] font-[Arial,Helvetica,sans-serif] text-[#3b2416]">
 
     <!-- HEADER -->
-    <header class="sticky top-0 z-50 border-b border-[#eadfd3] bg-white">
-      <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
+    <header class="sticky top-0 z-50 border-b border-[#eadfd3] bg-white/95 backdrop-blur">
+      <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
         <a href="/" class="flex items-center gap-3">
           <img
             src="/kakao-home/logo-kakao.png"
@@ -295,368 +309,539 @@ function submitOrder() {
 
         <a
           href="/products"
-          class="text-sm font-medium text-[#795238] transition hover:text-[#a16b43]"
+          class="inline-flex items-center gap-2 text-sm font-semibold text-[#795238] transition hover:text-[#a16b43]"
         >
-          ← Kembali ke Produk
+          <span>←</span>
+          <span class="hidden sm:inline">Kembali ke Produk</span>
+          <span class="sm:hidden">Kembali</span>
         </a>
       </div>
     </header>
 
     <!-- MAIN -->
-    <main class="mx-auto max-w-7xl px-5 py-10">
+    <main class="mx-auto max-w-7xl px-5 py-8 sm:py-10 lg:px-8">
 
+      <!-- PAGE TITLE -->
       <div class="mb-8">
-        <p class="mb-2 text-xs font-bold tracking-[0.2em] text-[#a16b43]">
-          PEMESANAN CUSTOMER
-        </p>
-        <h1 class="font-[Georgia,serif] text-3xl font-bold md:text-4xl">
+        <div class="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#a16b43]">
+          <span class="h-1.5 w-1.5 rounded-full bg-[#a16b43]"></span>
+          Pemesanan Customer
+        </div>
+
+        <h1 class="font-[Georgia,serif] text-3xl font-bold tracking-tight sm:text-4xl">
           Checkout & Pemesanan
         </h1>
-        <p class="mt-3 text-sm leading-6 text-[#82766c]">
-          Periksa kembali produk dan lengkapi informasi pengiriman sebelum membuat pesanan.
+
+        <p class="mt-3 max-w-2xl text-sm leading-6 text-[#82766c]">
+          Periksa kembali produk pilihanmu dan lengkapi informasi pengiriman
+          sebelum melanjutkan proses pemesanan.
         </p>
       </div>
 
-      <!-- NOTIFIKASI HARGA SIMULASI -->
-      <div class="mb-7 rounded-xl border border-[#ead6b5] bg-[#fff8eb] p-4">
-        <div class="flex items-start gap-3">
-          <span class="text-lg">ⓘ</span>
-          <div>
-            <p class="text-sm font-bold text-[#795238]">
-              Harga dan ongkir masih berupa simulasi
-            </p>
-            <p class="mt-1 text-xs leading-5 text-[#82766c]">
-              Nominal digunakan untuk pengujian tampilan dan perhitungan Checkout.
-              Harga jual dan biaya pengiriman sebenarnya dapat diperbarui kemudian.
-            </p>
-          </div>
+      <!-- SIMULATION NOTICE -->
+      <div class="mb-8 flex items-start gap-3 rounded-xl border border-[#ead6b5] bg-[#fff8eb] p-4 sm:p-5">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f8ebd3] text-lg text-[#9b713b]">
+          ⓘ
+        </span>
+
+        <div>
+          <p class="text-sm font-bold text-[#795238]">
+            Harga dan ongkos kirim masih berupa simulasi
+          </p>
+          <p class="mt-1 text-xs leading-5 text-[#82766c]">
+            Nominal ditampilkan untuk kebutuhan pengembangan tampilan.
+            Harga produk dan biaya pengiriman sebenarnya akan disesuaikan
+            pada tahap integrasi sistem.
+          </p>
         </div>
       </div>
 
-      <!-- PRODUK TIDAK DITEMUKAN -->
+      <!-- EMPTY PRODUCT -->
       <div
         v-if="!product"
-        class="rounded-2xl border border-[#eadfd3] bg-white p-10 text-center shadow-sm"
+        class="rounded-2xl border border-[#eadfd3] bg-white px-6 py-14 text-center shadow-sm"
       >
-        <div class="mb-4 text-4xl">🛒</div>
-        <h2 class="text-xl font-bold">Belum ada produk yang dipilih</h2>
-        <p class="mt-2 text-sm text-[#82766c]">
-          Silakan pilih produk kakao terlebih dahulu sebelum melanjutkan checkout.
+        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#f5eee7] text-3xl">
+          🛒
+        </div>
+
+        <h2 class="mt-5 text-xl font-bold">
+          Belum Ada Produk yang Dipilih
+        </h2>
+
+        <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-[#82766c]">
+          Silakan pilih produk kakao terlebih dahulu sebelum melanjutkan
+          ke halaman checkout.
         </p>
+
         <a
           href="/products"
-          class="mt-6 inline-flex rounded-lg bg-[#795238] px-6 py-3 text-sm font-semibold text-white hover:bg-[#60402c]"
+          class="mt-6 inline-flex items-center justify-center rounded-xl bg-[#795238] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#60402c]"
         >
           Pilih Produk
         </a>
       </div>
 
-      <div v-else class="grid grid-cols-1 items-start gap-8 lg:grid-cols-3">
+      <!-- CHECKOUT CONTENT -->
+      <div v-else class="grid grid-cols-1 items-start gap-7 lg:grid-cols-3">
 
-        <!-- KOLOM KIRI -->
-        <div class="space-y-7 lg:col-span-2">
+        <!-- LEFT CONTENT -->
+        <div class="space-y-6 lg:col-span-2">
 
-          <!-- RINGKASAN PRODUK -->
-          <section class="rounded-2xl border border-[#eadfd3] bg-white p-6 shadow-sm">
-            <div class="mb-6 flex items-center justify-between">
-              <h2 class="text-lg font-bold">Ringkasan Produk</h2>
-              <span class="rounded-full bg-[#f5eee7] px-3 py-1 text-xs font-semibold text-[#795238]">
+          <!-- PRODUCT SUMMARY -->
+          <section class="overflow-hidden rounded-2xl border border-[#eadfd3] bg-white shadow-sm">
+            <div class="flex items-center justify-between border-b border-[#f0e8df] px-5 py-5 sm:px-7">
+              <div>
+                <h2 class="text-lg font-bold">Ringkasan Produk</h2>
+                <p class="mt-1 text-xs text-[#82766c]">
+                  Produk yang akan kamu pesan
+                </p>
+              </div>
+
+              <span class="rounded-full bg-[#f5eee7] px-3 py-1.5 text-xs font-bold text-[#795238]">
                 1 Produk
               </span>
             </div>
 
-            <div class="flex flex-col gap-5 sm:flex-row">
-              <img
-                :src="product.image"
-                :alt="product.name"
-                class="h-36 w-full rounded-xl bg-[#f7f3ee] object-cover sm:w-40"
-              >
-
-              <div class="flex-1">
-                <p class="text-xs font-bold tracking-wider text-[#a16b43]">
-                  {{ product.category }}
-                </p>
-
-                <h3 class="mt-2 text-xl font-bold">
-                  {{ product.name }}
-                </h3>
-
-                <div class="mt-3 flex flex-wrap gap-2">
-                  <span class="rounded-md bg-[#f5eee7] px-3 py-1 text-xs font-semibold">
-                    Grade {{ product.grade }}
-                  </span>
-                  <span class="rounded-md bg-[#f5eee7] px-3 py-1 text-xs font-semibold">
-                    {{ product.type }}
-                  </span>
+            <div class="p-5 sm:p-7">
+              <div class="flex flex-col gap-5 sm:flex-row">
+                <div class="h-44 w-full shrink-0 overflow-hidden rounded-xl bg-[#f7f3ee] sm:h-36 sm:w-40">
+                  <img
+                    :src="product.image"
+                    :alt="product.name"
+                    class="h-full w-full object-cover"
+                  >
                 </div>
 
-                <p class="mt-4 text-sm text-[#82766c]">
-                  Stok tersedia: {{ product.stock }} kg
-                </p>
-              </div>
-            </div>
+                <div class="flex min-w-0 flex-1 flex-col justify-center">
+                  <p class="text-xs font-bold tracking-wider text-[#a16b43]">
+                    {{ product.category }}
+                  </p>
 
-            <div class="my-6 border-t border-[#eee5dc]"></div>
+                  <h3 class="mt-2 text-xl font-bold">
+                    {{ product.name }}
+                  </h3>
 
-            <div class="grid gap-5 sm:grid-cols-2">
-              <div>
-                <label class="mb-2 block text-sm font-semibold">
-                  Harga per Kilogram
-                </label>
-                <p class="text-lg font-bold text-[#795238]">
-                  {{ formatRupiah(product.price_per_kg) }}
-                </p>
-              </div>
+                  <div class="mt-3 flex flex-wrap gap-2">
+                    <span class="rounded-md bg-[#f5eee7] px-3 py-1.5 text-xs font-semibold text-[#795238]">
+                      Grade {{ product.grade }}
+                    </span>
 
-              <div>
-                <label for="quantity" class="mb-2 block text-sm font-semibold">
-                  Jumlah Pesanan (kg)
-                </label>
+                    <span class="rounded-md bg-[#f5eee7] px-3 py-1.5 text-xs font-semibold text-[#795238]">
+                      {{ product.type }}
+                    </span>
+                  </div>
 
-                <div class="flex h-11 w-full max-w-48 items-center overflow-hidden rounded-lg border border-[#e5d8ca]">
-                  <button
-                    type="button"
-                    class="h-full w-12 text-lg hover:bg-[#f5eee7]"
-                    @click="quantity = Math.max(1, validQuantity - 1)"
-                  >
-                    −
-                  </button>
-
-                  <input
-                    id="quantity"
-                    v-model.number="quantity"
-                    type="number"
-                    min="1"
-                    :max="product.stock"
-                    class="h-full min-w-0 flex-1 border-x border-[#e5d8ca] text-center text-sm outline-none"
-                    @change="updateQuantity"
-                  >
-
-                  <button
-                    type="button"
-                    class="h-full w-12 text-lg hover:bg-[#f5eee7]"
-                    @click="quantity = Math.min(product.stock, validQuantity + 1)"
-                  >
-                    +
-                  </button>
+                  <p class="mt-4 text-xs text-[#82766c]">
+                    Stok tersedia: {{ product.stock }} kg
+                  </p>
                 </div>
               </div>
-            </div>
 
-            <div class="mt-6 flex items-center justify-between rounded-xl bg-[#faf6f1] p-4">
-              <span class="text-sm font-medium text-[#82766c]">
-                Subtotal Produk
-              </span>
-              <strong class="text-lg text-[#795238]">
-                {{ formatRupiah(subtotal) }}
-              </strong>
+              <div class="my-6 border-t border-dashed border-[#eadfd3]"></div>
+
+              <div class="grid gap-6 sm:grid-cols-2">
+                <div>
+                  <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-[#82766c]">
+                    Harga per Kilogram
+                  </p>
+                  <p class="text-lg font-bold text-[#795238]">
+                    {{ formatRupiah(product.price_per_kg) }}
+                  </p>
+                </div>
+
+                <div>
+                  <label
+                    for="quantity"
+                    class="mb-2 block text-xs font-semibold uppercase tracking-wider text-[#82766c]"
+                  >
+                    Jumlah Pesanan
+                  </label>
+
+                  <div class="flex h-11 w-full max-w-52 items-center overflow-hidden rounded-lg border border-[#e5d8ca]">
+                    <button
+                      type="button"
+                      class="h-full w-12 text-lg transition hover:bg-[#f5eee7]"
+                      @click="quantity = Math.max(1, validQuantity - 1)"
+                    >
+                      −
+                    </button>
+
+                    <input
+                      id="quantity"
+                      v-model.number="quantity"
+                      type="number"
+                      min="1"
+                      :max="product.stock"
+                      class="h-full min-w-0 flex-1 border-x border-[#e5d8ca] text-center text-sm font-semibold outline-none"
+                      @change="updateQuantity"
+                    >
+
+                    <button
+                      type="button"
+                      class="h-full w-12 text-lg transition hover:bg-[#f5eee7]"
+                      @click="quantity = Math.min(product.stock, validQuantity + 1)"
+                    >
+                      +
+                    </button>
+                  </div>
+
+                  <p class="mt-2 text-xs text-[#82766c]">
+                    Satuan kilogram (kg)
+                  </p>
+                </div>
+              </div>
+
+              <div class="mt-6 flex flex-col gap-2 rounded-xl bg-[#faf6f1] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <span class="text-sm font-medium text-[#82766c]">
+                  Subtotal Produk
+                </span>
+
+                <strong class="text-xl font-bold text-[#795238]">
+                  {{ formatRupiah(subtotal) }}
+                </strong>
+              </div>
             </div>
           </section>
 
-          <!-- ALAMAT PENGIRIMAN -->
-          <section class="rounded-2xl border border-[#eadfd3] bg-white p-6 shadow-sm">
-            <div class="mb-6">
-              <h2 class="text-lg font-bold">Informasi Pembeli & Pengiriman</h2>
-              <p class="mt-1 text-sm text-[#82766c]">
-                Lengkapi data penerima produk kakao.
-              </p>
+          <!-- CUSTOMER INFORMATION -->
+          <section class="rounded-2xl border border-[#eadfd3] bg-white p-5 shadow-sm sm:p-7">
+            <div class="mb-6 flex items-start gap-3">
+              <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f5eee7] text-lg text-[#795238]">
+                ♙
+              </div>
+
+              <div>
+                <h2 class="text-lg font-bold">
+                  Informasi Pembeli
+                </h2>
+                <p class="mt-1 text-xs leading-5 text-[#82766c]">
+                  Pastikan informasi penerima sudah benar.
+                </p>
+              </div>
             </div>
 
             <div class="grid gap-5 sm:grid-cols-2">
-
               <div class="sm:col-span-2">
                 <label class="mb-2 block text-sm font-semibold">
-                  Nama Perusahaan (Opsional)
+                  Nama Perusahaan / Usaha
+                  <span class="font-normal text-[#a49a90]">(Opsional)</span>
                 </label>
+
                 <input
                   v-model="form.company"
                   type="text"
                   placeholder="Nama perusahaan atau usaha"
-                  class="w-full rounded-lg border border-[#e5d8ca] px-4 py-3 text-sm outline-none transition focus:border-[#a16b43]"
+                  class="w-full rounded-lg border border-[#e5d8ca] bg-white px-4 py-3 text-sm outline-none transition placeholder:text-[#b2a79d] focus:border-[#a16b43] focus:ring-2 focus:ring-[#a16b43]/10"
                 >
               </div>
 
               <div>
                 <label class="mb-2 block text-sm font-semibold">
-                  Nama Lengkap *
+                  Nama Lengkap <span class="text-red-500">*</span>
                 </label>
+
                 <input
                   v-model="form.name"
                   type="text"
                   placeholder="Masukkan nama lengkap"
-                  class="w-full rounded-lg border border-[#e5d8ca] px-4 py-3 text-sm outline-none focus:border-[#a16b43]"
+                  class="w-full rounded-lg border border-[#e5d8ca] px-4 py-3 text-sm outline-none transition placeholder:text-[#b2a79d] focus:border-[#a16b43] focus:ring-2 focus:ring-[#a16b43]/10"
                 >
               </div>
 
               <div>
                 <label class="mb-2 block text-sm font-semibold">
-                  Email *
+                  Email <span class="text-red-500">*</span>
                 </label>
+
                 <input
                   v-model="form.email"
                   type="email"
                   placeholder="nama@email.com"
-                  class="w-full rounded-lg border border-[#e5d8ca] px-4 py-3 text-sm outline-none focus:border-[#a16b43]"
+                  class="w-full rounded-lg border border-[#e5d8ca] px-4 py-3 text-sm outline-none transition placeholder:text-[#b2a79d] focus:border-[#a16b43] focus:ring-2 focus:ring-[#a16b43]/10"
                 >
               </div>
 
               <div class="sm:col-span-2">
                 <label class="mb-2 block text-sm font-semibold">
-                  Nomor Telepon *
+                  Nomor Telepon / WhatsApp
+                  <span class="text-red-500">*</span>
                 </label>
+
                 <input
                   v-model="form.phone"
                   type="tel"
                   placeholder="Contoh: 08xxxxxxxxxx"
-                  class="w-full rounded-lg border border-[#e5d8ca] px-4 py-3 text-sm outline-none focus:border-[#a16b43]"
+                  class="w-full rounded-lg border border-[#e5d8ca] px-4 py-3 text-sm outline-none transition placeholder:text-[#b2a79d] focus:border-[#a16b43] focus:ring-2 focus:ring-[#a16b43]/10"
                 >
-              </div>
-
-              <div class="sm:col-span-2">
-                <label class="mb-2 block text-sm font-semibold">
-                  Alamat Pengiriman Lengkap *
-                </label>
-                <textarea
-                  v-model="form.address"
-                  rows="4"
-                  placeholder="Nama jalan, nomor rumah, desa/kelurahan, kecamatan, kabupaten/kota, provinsi, dan kode pos"
-                  class="w-full resize-y rounded-lg border border-[#e5d8ca] px-4 py-3 text-sm outline-none focus:border-[#a16b43]"
-                ></textarea>
-                <p class="mt-2 text-xs text-[#82766c]">
-                  Alamat dapat disesuaikan untuk setiap pesanan.
-                </p>
               </div>
             </div>
           </section>
 
-          <!-- PENGIRIMAN -->
-          <section class="rounded-2xl border border-[#eadfd3] bg-white p-6 shadow-sm">
-            <h2 class="text-lg font-bold">Metode Pengiriman</h2>
-            <p class="mt-1 text-sm text-[#82766c]">
-              Pilih layanan pengiriman yang tersedia.
-            </p>
+          <!-- SHIPPING ADDRESS -->
+          <section class="rounded-2xl border border-[#eadfd3] bg-white p-5 shadow-sm sm:p-7">
+            <div class="mb-6 flex items-start gap-3">
+              <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f5eee7] text-lg text-[#795238]">
+                ⌖
+              </div>
 
-            <div class="mt-5 space-y-3">
+              <div>
+                <h2 class="text-lg font-bold">
+                  Alamat Pengiriman
+                </h2>
+                <p class="mt-1 text-xs leading-5 text-[#82766c]">
+                  Masukkan alamat lengkap tujuan pengiriman pesanan.
+                </p>
+              </div>
+            </div>
+
+            <div class="rounded-lg border border-[#ead6b5] bg-[#fff8eb] p-3">
+              <p class="text-xs leading-5 text-[#795238]">
+                <strong>Perhatian:</strong> Periksa kembali alamat pengiriman.
+                Alamat yang diisi digunakan sebagai tujuan pengiriman pesanan ini.
+              </p>
+            </div>
+
+            <div class="mt-5">
+              <label class="mb-2 block text-sm font-semibold">
+                Alamat Lengkap <span class="text-red-500">*</span>
+              </label>
+
+              <textarea
+                v-model="form.address"
+                rows="4"
+                placeholder="Nama jalan, nomor rumah, desa/kelurahan, kecamatan, kabupaten/kota, provinsi, dan kode pos"
+                class="w-full resize-y rounded-lg border border-[#e5d8ca] px-4 py-3 text-sm leading-6 outline-none transition placeholder:text-[#b2a79d] focus:border-[#a16b43] focus:ring-2 focus:ring-[#a16b43]/10"
+              ></textarea>
+
+              <p class="mt-2 text-xs text-[#82766c]">
+                Pastikan alamat mudah ditemukan oleh kurir.
+              </p>
+            </div>
+          </section>
+
+          <!-- SHIPPING METHOD -->
+          <section class="rounded-2xl border border-[#eadfd3] bg-white p-5 shadow-sm sm:p-7">
+            <div class="mb-6 flex items-start gap-3">
+              <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f5eee7] text-lg text-[#795238]">
+                ▣
+              </div>
+
+              <div>
+                <h2 class="text-lg font-bold">
+                  Metode Pengiriman
+                </h2>
+                <p class="mt-1 text-xs leading-5 text-[#82766c]">
+                  Pilih layanan pengiriman sesuai kebutuhan.
+                </p>
+              </div>
+            </div>
+
+            <div class="space-y-3">
               <label
                 v-for="option in shippingOptions"
                 :key="option.id"
                 class="flex cursor-pointer items-center justify-between gap-4 rounded-xl border p-4 transition"
                 :class="selectedShippingId === option.id
-                  ? 'border-[#a16b43] bg-[#faf6f1]'
-                  : 'border-[#eadfd3] hover:bg-[#fdfaf7]'"
+                  ? 'border-[#a16b43] bg-[#faf6f1] ring-1 ring-[#a16b43]'
+                  : 'border-[#eadfd3] hover:border-[#c9ad94] hover:bg-[#fdfaf7]'"
               >
-                <div class="flex items-center gap-3">
+                <div class="flex min-w-0 items-center gap-3">
                   <input
                     v-model="selectedShippingId"
                     type="radio"
                     :value="option.id"
-                    class="accent-[#795238]"
+                    class="h-4 w-4 shrink-0 accent-[#795238]"
                   >
 
-                  <div>
-                    <p class="text-sm font-bold">{{ option.name }}</p>
-                    <p class="mt-1 text-xs text-[#82766c]">
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold">
+                      {{ option.name }}
+                    </p>
+                    <p class="mt-1 text-xs leading-5 text-[#82766c]">
                       {{ option.description }}
                     </p>
                   </div>
                 </div>
 
-                <strong class="whitespace-nowrap text-sm text-[#795238]">
+                <strong class="shrink-0 text-sm text-[#795238]">
                   {{ formatRupiah(option.cost) }}
                 </strong>
               </label>
             </div>
 
-            <p class="mt-4 text-xs text-[#a16b43]">
-              * Biaya pengiriman di atas masih berupa nominal simulasi.
+            <p class="mt-4 text-xs leading-5 text-[#a16b43]">
+              * Pilihan layanan dan biaya pengiriman masih berupa simulasi.
             </p>
           </section>
 
-          <!-- CATATAN -->
-          <section class="rounded-2xl border border-[#eadfd3] bg-white p-6 shadow-sm">
-            <h2 class="text-lg font-bold">Catatan Pembeli</h2>
-            <p class="mt-1 text-sm text-[#82766c]">
-              Tambahkan informasi khusus untuk pesanan (opsional).
+          <!-- PAYMENT METHOD VISUAL -->
+          <section class="rounded-2xl border border-[#eadfd3] bg-white p-5 shadow-sm sm:p-7">
+            <div class="mb-5 flex items-start gap-3">
+              <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f5eee7] text-lg text-[#795238]">
+                ♧
+              </div>
+
+              <div>
+                <h2 class="text-lg font-bold">
+                  Pembayaran Online
+                </h2>
+                <p class="mt-1 text-xs leading-5 text-[#82766c]">
+                  Metode pembayaran akan tersedia pada tahap pembayaran.
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div class="flex min-h-20 flex-col items-center justify-center rounded-xl border border-[#eadfd3] bg-[#fdfbf9] p-3 text-center">
+                <span class="text-sm font-bold text-[#795238]">VA</span>
+                <span class="mt-1 text-xs text-[#82766c]">Virtual Account</span>
+              </div>
+
+              <div class="flex min-h-20 flex-col items-center justify-center rounded-xl border border-[#eadfd3] bg-[#fdfbf9] p-3 text-center">
+                <span class="text-sm font-bold text-[#795238]">QRIS</span>
+                <span class="mt-1 text-xs text-[#82766c]">Scan QR</span>
+              </div>
+
+              <div class="flex min-h-20 flex-col items-center justify-center rounded-xl border border-[#eadfd3] bg-[#fdfbf9] p-3 text-center">
+                <span class="text-sm font-bold text-[#795238]">GoPay</span>
+                <span class="mt-1 text-xs text-[#82766c]">E-Wallet</span>
+              </div>
+
+              <div class="flex min-h-20 flex-col items-center justify-center rounded-xl border border-[#eadfd3] bg-[#fdfbf9] p-3 text-center">
+                <span class="text-sm font-bold text-[#795238]">Card</span>
+                <span class="mt-1 text-xs text-[#82766c]">Kartu Kredit</span>
+              </div>
+            </div>
+
+            <p class="mt-4 rounded-lg bg-[#faf6f1] p-3 text-xs leading-5 text-[#82766c]">
+              Pemilihan metode pembayaran dan jendela pembayaran Midtrans
+              belum diaktifkan pada tahap pengerjaan tampilan ini.
+            </p>
+          </section>
+
+          <!-- BUYER NOTES -->
+          <section class="rounded-2xl border border-[#eadfd3] bg-white p-5 shadow-sm sm:p-7">
+            <h2 class="text-lg font-bold">
+              Catatan Pembeli
+            </h2>
+
+            <p class="mt-1 text-xs leading-5 text-[#82766c]">
+              Tambahkan informasi khusus untuk pesanan jika diperlukan.
             </p>
 
             <textarea
               v-model="form.notes"
               rows="3"
               placeholder="Contoh: Mohon hubungi saya sebelum pengiriman..."
-              class="mt-4 w-full resize-y rounded-lg border border-[#e5d8ca] px-4 py-3 text-sm outline-none focus:border-[#a16b43]"
+              class="mt-5 w-full resize-y rounded-lg border border-[#e5d8ca] px-4 py-3 text-sm leading-6 outline-none transition placeholder:text-[#b2a79d] focus:border-[#a16b43] focus:ring-2 focus:ring-[#a16b43]/10"
             ></textarea>
+
+            <p class="mt-2 text-xs text-[#a49a90]">
+              Opsional — maksimal sesuai kebutuhan pesanan.
+            </p>
           </section>
         </div>
 
-        <!-- KOLOM KANAN: TOTAL -->
+        <!-- RIGHT SUMMARY -->
         <aside class="lg:sticky lg:top-24">
-          <section class="rounded-2xl border border-[#eadfd3] bg-white p-6 shadow-sm">
-            <h2 class="text-lg font-bold">Ringkasan Pembayaran</h2>
+          <section class="overflow-hidden rounded-2xl border border-[#eadfd3] bg-white shadow-sm">
 
-            <div class="mt-6 space-y-4 text-sm">
-              <div class="flex justify-between gap-3">
-                <span class="text-[#82766c]">Total Produk</span>
-                <strong class="text-right">
-                  {{ formatRupiah(subtotal) }}
-                </strong>
-              </div>
-
-              <div class="flex justify-between gap-3">
-                <span class="text-[#82766c]">Ongkos Kirim</span>
-                <strong class="text-right">
-                  {{ formatRupiah(shippingCost) }}
-                </strong>
-              </div>
-
-              <div class="border-t border-dashed border-[#e5d8ca] pt-4">
-                <div class="flex justify-between gap-3">
-                  <span class="font-semibold">Total Pembayaran</span>
-                  <strong class="text-xl text-[#795238]">
-                    {{ formatRupiah(grandTotal) }}
-                  </strong>
-                </div>
-              </div>
-            </div>
-
-            <div class="mt-6 rounded-lg bg-[#faf6f1] p-4">
-              <p class="text-xs leading-5 text-[#82766c]">
-                Total pembayaran dihitung dari subtotal produk ditambah
-                biaya pengiriman yang dipilih.
+            <div class="border-b border-[#f0e8df] px-6 py-5">
+              <h2 class="text-lg font-bold">
+                Ringkasan Tagihan
+              </h2>
+              <p class="mt-1 text-xs text-[#82766c]">
+                Rincian biaya pesanan kamu
               </p>
             </div>
 
-            <div
-              v-if="errorMessage"
-              class="mt-5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
-            >
-              {{ errorMessage }}
+            <div class="p-6">
+              <div class="space-y-5">
+                <div class="flex items-start justify-between gap-4">
+                  <div>
+                    <p class="text-sm font-medium text-[#82766c]">
+                      Total Produk
+                    </p>
+                    <p class="mt-1 text-xs text-[#a49a90]">
+                      {{ validQuantity }} kg
+                    </p>
+                  </div>
+
+                  <strong class="text-right text-sm">
+                    {{ formatRupiah(subtotal) }}
+                  </strong>
+                </div>
+
+                <div class="flex items-center justify-between gap-4">
+                  <span class="text-sm text-[#82766c]">
+                    Ongkos Kirim
+                  </span>
+
+                  <strong class="text-right text-sm">
+                    {{ formatRupiah(shippingCost) }}
+                  </strong>
+                </div>
+
+                <div class="border-t border-dashed border-[#e5d8ca] pt-5">
+                  <div class="flex items-start justify-between gap-4">
+                    <div>
+                      <p class="text-sm font-bold">
+                        Total Pembayaran
+                      </p>
+                      <p class="mt-1 text-xs text-[#a49a90]">
+                        Termasuk ongkos kirim
+                      </p>
+                    </div>
+
+                    <strong class="max-w-[60%] wrap-break-word text-right text-xl font-bold leading-tight text-[#795238]">
+                      {{ formatRupiah(grandTotal) }}
+                    </strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-6 rounded-xl bg-[#faf6f1] p-4">
+                <p class="text-xs leading-5 text-[#82766c]">
+                  Total pembayaran dihitung dari subtotal produk ditambah
+                  biaya pengiriman yang dipilih.
+                </p>
+              </div>
+
+              <div
+                v-if="errorMessage"
+                class="mt-5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm leading-5 text-red-700"
+              >
+                {{ errorMessage }}
+              </div>
+
+              <button
+                type="button"
+                class="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#795238] px-5 py-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#60402c] focus:outline-none focus:ring-4 focus:ring-[#795238]/20"
+                @click="submitOrder"
+              >
+                Buat Pesanan
+                <span>→</span>
+              </button>
+
+              <p class="mt-4 text-center text-xs leading-5 text-[#82766c]">
+                Pastikan seluruh informasi pesanan dan pengiriman
+                sudah benar sebelum melanjutkan.
+              </p>
             </div>
-
-            <button
-              type="button"
-              class="mt-6 w-full rounded-xl bg-[#795238] px-5 py-4 text-sm font-bold text-white transition hover:bg-[#60402c]"
-              @click="submitOrder"
-            >
-              Buat Pesanan
-            </button>
-
-            <p class="mt-4 text-center text-xs leading-5 text-[#82766c]">
-              Dengan melanjutkan, kamu menyetujui informasi pesanan
-              dan pengiriman yang telah diisi.
-            </p>
           </section>
 
-          <div class="mt-5 flex items-center justify-center gap-2 text-xs text-[#82766c]">
+          <div class="mt-4 flex items-center justify-center gap-2 rounded-xl border border-[#eadfd3] bg-white p-4 text-xs text-[#82766c]">
             <span>🔒</span>
-            <span>Informasi pesanan disimpan untuk proses berikutnya.</span>
+            <span>Informasi pesanan dijaga dengan aman.</span>
           </div>
         </aside>
       </div>
     </main>
 
     <!-- FOOTER -->
-    <footer class="mt-16 border-t border-[#eadfd3] bg-white">
-      <div class="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-7 text-center text-xs text-[#82766c] sm:flex-row sm:justify-between">
+    <footer class="mt-12 border-t border-[#eadfd3] bg-white">
+      <div class="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-7 text-center text-xs text-[#82766c] sm:flex-row sm:items-center sm:justify-between lg:px-8">
         <p>© 2026 KAKAO</p>
         <p>Sistem Informasi Manajemen Produsen Kakao</p>
       </div>
