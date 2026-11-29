@@ -240,6 +240,13 @@ function pesanSekarang() {
             <a href="/source_code/frontend/traceability/index.html">Ketertelusuran</a>
             <a href="/admin/login/index.html">Masuk</a>
             <a href="#" @click.prevent="pesanSekarang">Checkout</a>
+            <a href="/source_code/frontend/traceability">Ketertelusuran</a>
+            <a href="/admin/login/">Masuk</a>
+            <a href="#" @click.prevent="pesanSekarang">Checkout</a>
+            <h4 class="mb-4.5 text-xs font-semibold text-white">Informasi</h4>
+            <a href="/traceability" class="mb-2.5 block text-[11px] text-[#c8b8ab] no-underline transition-colors duration-300 hover:text-white">Ketertelusuran</a>
+            <a href="/login" class="mb-2.5 block text-[11px] text-[#c8b8ab] no-underline transition-colors duration-300 hover:text-white">Masuk</a>
+            <a href="/checkout" @click.prevent="pesanSekarang" class="mb-2.5 block text-[11px] text-[#c8b8ab] no-underline transition-colors duration-300 hover:text-white">Checkout</a>
           </div>
           <div>
             <h4>Kontak</h4>

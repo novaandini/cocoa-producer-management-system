@@ -25,6 +25,34 @@
             Beranda
           </a>
 
+
+          <!-- MENU NAVIGASI -->
+          <div class="nav-menu">
+
+              <a href="#home" class="active">
+                  Beranda
+              </a>
+
+              <a href="/products/">
+                  Produk
+              </a>
+
+              <a href="/traceability">
+                  Telusuri
+              </a>
+
+              <a href="#about">
+                  Tentang
+              </a>
+
+          </div>
+
+          <div class="nav-action">
+
+          <a     
+            href="/admin/login"
+            class="masuk-button"
+            :style="{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }"
           <a
             href="/products/"
             class="relative whitespace-nowrap py-7.5 text-[13px] font-semibold text-[#59483c] transition hover:text-[#8c5432] after:absolute after:bottom-5.25 after:left-0 after:h-0.5 after:w-0 after:bg-[#8c5432] after:transition-all hover:after:w-full max-[800px]:py-3.25 max-[800px]:text-xs max-[800px]:after:bottom-1.5"
@@ -445,6 +473,9 @@
         <!-- FOOTER LINKS -->
         <div class="flex gap-18.75 max-[800px]:flex-wrap max-[800px]:justify-between max-[800px]:gap-7.5 max-[520px]:gap-6.5">
 
+                      <a href="/admin/login">
+                          Daftar
+                      </a>
           <div class="flex flex-col gap-2.75">
             <h4 class="mb-1.75 text-[10px] tracking-[2px] text-[#d6a67c] uppercase">
               Menu
