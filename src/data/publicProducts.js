@@ -1,5 +1,6 @@
 // Data demo frontend: tipe, grade, stok, gambar dan deskripsi dari katalog lama.
-// Kode, harga dan tanggal penambahan merupakan contoh, bukan data resmi.
+// Kode dan tanggal penambahan merupakan contoh. Harga simulasi diselaraskan
+// dengan CheckoutView.vue Fika (Rp/kg), bukan harga resmi produsen.
 // Ganti dengan data API setelah integrasi backend.
 export const publicProducts = [
   {
@@ -12,7 +13,7 @@ export const publicProducts = [
     "image": "/kakao-home/cocoa-bean-a.jpg",
     "description": "Biji kakao fermentasi Grade A untuk kebutuhan pengolahan kakao.",
     "code": "KKO-001",
-    "price": 95000,
+    "price": 85000,
     "listedAt": "2026-11-01"
   },
   {
@@ -25,7 +26,7 @@ export const publicProducts = [
     "image": "/kakao-home/cocoa-bean-b.jpg",
     "description": "Biji kakao fermentasi Grade B dengan stok yang tersedia.",
     "code": "KKO-002",
-    "price": 85000,
+    "price": 75000,
     "listedAt": "2026-11-02"
   },
   {
@@ -38,7 +39,7 @@ export const publicProducts = [
     "image": "/kakao-home/cocoa-bean-c.jpg",
     "description": "Biji kakao non-fermentasi untuk kebutuhan produk kakao.",
     "code": "KKO-003",
-    "price": 70000,
+    "price": 65000,
     "listedAt": "2026-11-03"
   },
   {
@@ -51,7 +52,7 @@ export const publicProducts = [
     "image": "/kakao-home/cocoa-bean-d.jpg",
     "description": "Biji kakao fermentasi Grade A dengan ketersediaan stok 650 kg.",
     "code": "KKO-004",
-    "price": 98000,
+    "price": 85000,
     "listedAt": "2026-11-04"
   },
   {
@@ -64,7 +65,7 @@ export const publicProducts = [
     "image": "/kakao-home/cocoa-bean-e.jpg",
     "description": "Biji kakao fermentasi Grade B dengan ketersediaan stok 450 kg.",
     "code": "KKO-005",
-    "price": 87000,
+    "price": 75000,
     "listedAt": "2026-11-05"
   },
   {
@@ -77,7 +78,7 @@ export const publicProducts = [
     "image": "/kakao-home/cocoa-bean-f.png",
     "description": "Biji kakao non-fermentasi Grade B dengan stok 700 kg.",
     "code": "KKO-006",
-    "price": 78000,
+    "price": 70000,
     "listedAt": "2026-11-06"
   },
   {
@@ -90,7 +91,7 @@ export const publicProducts = [
     "image": "/kakao-home/cocoa-bean-g.jpg",
     "description": "Biji kakao fermentasi Grade C dengan ketersediaan stok 350 kg.",
     "code": "KKO-007",
-    "price": 73000,
+    "price": 65000,
     "listedAt": "2026-11-07"
   },
   {

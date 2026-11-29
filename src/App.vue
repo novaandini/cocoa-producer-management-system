@@ -1,25 +1,12 @@
-
 <script setup>
-// PUBLIC PAGE - SRI
 import HomeView from './views/public/HomeView.vue'
 import AboutView from './views/public/AboutView.vue'
 import ProductsView from './views/public/ProductsView.vue'
 import ProductDetailView from './views/public/ProductDetailView.vue'
 import CartView from './views/public/CartView.vue'
+import CheckoutView from './views/customer/CheckoutView.vue'
 import LoginView from './views/public/LoginView.vue'
 import RegisterView from './views/public/RegisterView.vue'
-
-// CUSTOMER PAGE - FIKA
-import CheckoutView from './views/customer/CheckoutView.vue'
-import PaymentView from './views/customer/PaymentView.vue'
-import TraceabilityView from './views/customer/TraceabilityView.vue'
-import CustomerDashboardView from './views/customer/CustomerDashboardView.vue'
-import MyOrdersView from './views/customer/MyOrdersView.vue'
-import OrderDetailView from './views/customer/OrderDetailView.vue'
-import TransactionHistoryView from './views/customer/TransactionHistoryView.vue'
-import CustomerProfileView from './views/customer/CustomerProfileView.vue'
-
-// ADMIN PAGE - INDAH
 import DashboardView from './views/admin/DashboardView.vue'
 import AdminPaymentsView from './views/admin/AdminPaymentsView.vue'
 import AdminProductFormView from './views/admin/AdminProductFormView.vue'
@@ -29,12 +16,23 @@ import AdminCustomerFormView from './views/admin/AdminCustomerFormView.vue'
 import AdminOrdersView from './views/admin/AdminOrdersView.vue'
 import AdminShippingView from './views/admin/AdminShippingView.vue'
 import AdminShippingFormView from './views/admin/AdminShippingFormView.vue'
+import PaymentView from './views/customer/PaymentView.vue'
+import CustomerDashboardView from './views/customer/CustomerDashboardView.vue'
+import MyOrdersView from './views/customer/MyOrdersView.vue'
+import OrderDetailView from './views/customer/OrderDetailView.vue'
+import TransactionHistoryView from './views/customer/TransactionHistoryView.vue'
+import CustomerProfileView from './views/customer/CustomerProfileView.vue'
 
-const path = window.location.pathname.replace(/\/$/, '') || '/'
+const requestedPath = window.location.pathname.replace(/\/$/, '') || '/'
+// Alihkan URL lama ke halaman Pesanan Saya tanpa merender halaman lama.
+const path = requestedPath === '/traceability' ? '/customer/orders' : requestedPath
+if (requestedPath === '/traceability') {
+  window.history.replaceState(window.history.state, '', path + window.location.search + window.location.hash)
+}
 </script>
 
 <template>
-  <!-- ADMIN PAGE - INDAH -->
+  <!-- ADMIN -->
   <DashboardView v-if="path === '/admin/dashboard'" />
   <AdminPaymentsView v-else-if="path === '/admin/payments'" />
   <AdminCustomersView v-else-if="path === '/admin/customers'" />
@@ -45,28 +43,23 @@ const path = window.location.pathname.replace(/\/$/, '') || '/'
   <AdminShippingView v-else-if="path === '/admin/shipping'" />
   <AdminShippingFormView v-else-if="path === '/admin/shipping/form'" />
 
-  <!-- AUTH - SRI -->
+  <!-- AUTH: halaman Public -->
   <RegisterView v-else-if="path === '/register'" />
   <LoginView v-else-if="path === '/login'" />
 
-  <!-- PUBLIC PAGE - SRI -->
-  <ProductsView v-else-if="path === '/products'" />
+  <!-- CUSTOMER: route lama dipertahankan -->
+  <CheckoutView v-else-if="path === '/checkout'" />
   <ProductDetailView v-else-if="path === '/detail-product'" />
   <CartView v-else-if="path === '/cart'" />
-  <AboutView v-else-if="path === '/about'" />
-
-  <!-- CUSTOMER PAGE - FIKA -->
-  <CheckoutView v-else-if="path === '/checkout'" />
+  <ProductsView v-else-if="path === '/products'" />
   <PaymentView v-else-if="path === '/payment'" />
-  <TraceabilityView v-else-if="path === '/traceability'" />
-
-  <!-- CUSTOMER DASHBOARD - FIKA -->
   <CustomerDashboardView v-else-if="path === '/customer/dashboard'" />
   <MyOrdersView v-else-if="path === '/customer/orders'" />
   <OrderDetailView v-else-if="path === '/customer/order-detail'" />
   <TransactionHistoryView v-else-if="path === '/customer/transactions'" />
   <CustomerProfileView v-else-if="path === '/customer/profile'" />
 
-  <!-- DEFAULT - HOME -->
+  <!-- PUBLIC: Tentang Kami & Home -->
+  <AboutView v-else-if="path === '/about'" />
   <HomeView v-else />
 </template>

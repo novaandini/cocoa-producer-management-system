@@ -1,5 +1,10 @@
 <script setup>
+import BackToTop from '../../components/public/BackToTop.vue'
+import ThemeToggle from '../../components/public/ThemeToggle.vue'
+import { usePublicTheme } from '../../composables/usePublicTheme.js'
 import { onMounted, ref } from 'vue'
+
+const { isDark } = usePublicTheme()
 
 const LOGIN_API_URL = import.meta.env.VITE_LOGIN_API_URL || 'http://127.0.0.1:8000/api/auth/login'
 // Diisi setelah backend menyediakan endpoint yang memulai OAuth Google.
@@ -113,31 +118,32 @@ async function submitLogin() {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#fbf8f3] font-sans text-[#3b2416] antialiased">
-    <header class="mx-auto flex max-w-7xl items-center justify-end px-6 py-5 sm:px-10 lg:px-14">
-      <a href="/" class="group inline-flex items-center gap-2 text-xs font-semibold text-[#715645] transition hover:text-[#3b2416] hover:underline hover:underline-offset-4">
+  <div :class="{ dark: isDark }" class="kakao-public min-h-screen bg-[#fbf8f3] dark:bg-[#302016] font-sans text-[#3b2416] dark:text-[#fff0df] antialiased">
+    <header class="mx-auto flex max-w-7xl items-center justify-end gap-4 px-6 py-5 sm:px-10 lg:px-14">
+      <a href="/" class="group inline-flex items-center gap-2 text-xs font-semibold text-[#715645] dark:text-[#e0c7b1] transition hover:text-[#3b2416] dark:hover:text-[#fff0df] hover:underline hover:underline-offset-4">
         <span aria-hidden="true" class="transition-transform group-hover:-translate-x-1 motion-reduce:transform-none">←</span>
         Kembali ke Beranda
       </a>
+      <ThemeToggle />
     </header>
 
     <main class="mx-auto grid max-w-7xl items-center gap-12 px-6 pt-4 pb-12 sm:px-10 md:grid-cols-[1fr_0.95fr] lg:gap-24 lg:px-14 lg:pt-8 lg:pb-16">
       <section aria-labelledby="login-title" class="mx-auto w-full max-w-105 md:mx-0 lg:ml-10">
-        <h1 id="login-title" class="text-[clamp(2.65rem,5vw,4.5rem)] leading-[0.99] font-black tracking-[-0.055em] text-[#3b2416]">
-          Selamat <span class="block font-serif font-normal italic tracking-[-0.045em] text-[#95613e]">datang</span>
+        <h1 id="login-title" class="text-[clamp(2.65rem,5vw,4.5rem)] leading-[0.99] font-black tracking-[-0.055em] text-[#3b2416] dark:text-[#fff0df]">
+          Selamat <span class="block font-serif font-normal italic tracking-[-0.045em] text-[#95613e] dark:text-[#e4ae7d]">datang</span>
         </h1>
-        <p class="mt-4 mb-7 text-sm leading-relaxed text-[#715645]">Masukkan akun untuk melanjutkan</p>
+        <p class="mt-4 mb-7 text-sm leading-relaxed text-[#715645] dark:text-[#e0c7b1]">Masukkan akun untuk melanjutkan</p>
 
         <form id="loginForm" class="space-y-5" @submit.prevent="submitLogin">
           <div>
             <label for="email" class="mb-2 block text-sm font-semibold">Email</label>
-            <input id="email" v-model.trim="email" name="email" type="email" autocomplete="email" placeholder="Masukkan email" required class="w-full rounded-xl border border-[#decebf] bg-white px-4 py-3.5 text-sm outline-none transition placeholder:text-[#968477] focus:border-[#95613e] focus:ring-2 focus:ring-[#95613e]/15" />
+            <input id="email" v-model.trim="email" name="email" type="email" autocomplete="email" placeholder="Masukkan email" required class="w-full rounded-xl border border-[#decebf] dark:border-[#76533e] bg-white dark:bg-[#3e2a1f] px-4 py-3.5 text-sm outline-none transition placeholder:text-[#968477] dark:placeholder:text-[#c7ae99] focus:border-[#95613e] dark:focus:border-[#bb875f] focus:ring-2 focus:ring-[#95613e]/15 dark:focus:ring-[#e4ae7d]/15" />
           </div>
           <div>
             <label for="password" class="mb-2 block text-sm font-semibold">Kata Sandi</label>
             <div class="relative">
-              <input id="password" v-model="password" name="password" :type="showPassword ? 'text' : 'password'" autocomplete="current-password" placeholder="Masukkan kata sandi" required class="w-full rounded-xl border border-[#decebf] bg-white px-4 py-3.5 pr-14 text-sm outline-none transition placeholder:text-[#968477] focus:border-[#95613e] focus:ring-2 focus:ring-[#95613e]/15" />
-              <button type="button" :aria-label="showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'" :aria-pressed="showPassword" class="absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center rounded-r-xl text-[#715645] transition hover:text-[#3b2416] focus-visible:outline-2 focus-visible:outline-[#95613e]" @click="showPassword = !showPassword">
+              <input id="password" v-model="password" name="password" :type="showPassword ? 'text' : 'password'" autocomplete="current-password" placeholder="Masukkan kata sandi" required class="w-full rounded-xl border border-[#decebf] dark:border-[#76533e] bg-white dark:bg-[#3e2a1f] px-4 py-3.5 pr-14 text-sm outline-none transition placeholder:text-[#968477] dark:placeholder:text-[#c7ae99] focus:border-[#95613e] dark:focus:border-[#bb875f] focus:ring-2 focus:ring-[#95613e]/15 dark:focus:ring-[#e4ae7d]/15" />
+              <button type="button" :aria-label="showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'" :aria-pressed="showPassword" class="absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center rounded-r-xl text-[#715645] dark:text-[#e0c7b1] transition hover:text-[#3b2416] dark:hover:text-[#fff0df] focus-visible:outline-2 focus-visible:outline-[#95613e] dark:focus-visible:outline-[#e4ae7d]" @click="showPassword = !showPassword">
                 <svg v-if="!showPassword" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="size-5" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
                 <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="size-5" aria-hidden="true"><path d="M3 3l18 18M10.6 10.7a2 2 0 0 0 2.7 2.7M9.5 5.3A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.4 17.4 0 0 1-3 3.7M6.5 6.5C3.6 8.6 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.5 4.5-1.2"/></svg>
               </button>
@@ -145,19 +151,19 @@ async function submitLogin() {
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-3 text-sm">
-            <label class="inline-flex cursor-pointer items-center gap-2 text-[#715645]">
+            <label class="inline-flex cursor-pointer items-center gap-2 text-[#715645] dark:text-[#e0c7b1]">
               <input v-model="remember" name="remember" type="checkbox" class="size-4 cursor-pointer accent-[#627447]" /> Ingat Saya
             </label>
-            <button type="button" class="cursor-pointer font-semibold text-[#95613e] hover:underline hover:underline-offset-4" @click="forgotPassword">Lupa Kata Sandi?</button>
+            <button type="button" class="cursor-pointer font-semibold text-[#95613e] dark:text-[#e4ae7d] hover:underline hover:underline-offset-4" @click="forgotPassword">Lupa Kata Sandi?</button>
           </div>
 
-          <button type="submit" :disabled="isSubmitting" class="w-full cursor-pointer rounded-xl bg-[#3b2416] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#75482c] disabled:cursor-not-allowed disabled:opacity-60">{{ isSubmitting ? 'Sedang masuk...' : 'Masuk' }}</button>
+          <button type="submit" :disabled="isSubmitting" class="w-full cursor-pointer rounded-xl bg-[#3b2416] dark:bg-[#805637] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#75482c] dark:hover:bg-[#96643e] disabled:cursor-not-allowed disabled:opacity-60">{{ isSubmitting ? 'Sedang masuk...' : 'Masuk' }}</button>
         </form>
 
-        <div class="my-5 flex items-center gap-4 text-xs text-[#756356]">
-          <span class="h-px flex-1 bg-[#e6d9cb]" aria-hidden="true"></span> atau <span class="h-px flex-1 bg-[#e6d9cb]" aria-hidden="true"></span>
+        <div class="my-5 flex items-center gap-4 text-xs text-[#756356] dark:text-[#cfb6a2]">
+          <span class="h-px flex-1 bg-[#e6d9cb] dark:bg-[#6b4b37]" aria-hidden="true"></span> atau <span class="h-px flex-1 bg-[#e6d9cb] dark:bg-[#6b4b37]" aria-hidden="true"></span>
         </div>
-        <button type="button" :disabled="isSubmitting" class="flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-[#decebf] bg-white px-4 py-3.5 text-sm font-semibold transition hover:border-[#95613e] hover:bg-[#f7f1e8] disabled:cursor-not-allowed disabled:opacity-60" @click="loginWithGoogle">
+        <button type="button" :disabled="isSubmitting" class="flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-[#decebf] dark:border-[#76533e] bg-white dark:bg-[#3e2a1f] px-4 py-3.5 text-sm font-semibold transition hover:border-[#95613e] dark:hover:border-[#bb875f] hover:bg-[#f7f1e8] dark:hover:bg-[#51382a] disabled:cursor-not-allowed disabled:opacity-60" @click="loginWithGoogle">
           <svg viewBox="0 0 48 48" class="size-5" aria-hidden="true">
             <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"/>
             <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.5l-6.6-5.1c-1.8 1.2-4.1 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.2A20 20 0 0 0 24 44z"/>
@@ -166,20 +172,21 @@ async function submitLogin() {
           </svg>
           Masuk dengan Google
         </button>
-        <p v-if="message" id="message" role="status" aria-live="polite" class="mt-4 border-l-2 px-3 py-2 text-sm leading-relaxed" :class="messageType === 'error' ? 'border-red-700 bg-red-50 text-red-800' : messageType === 'success' ? 'border-[#627447] bg-[#e8eedc] text-[#43552c]' : 'border-[#95613e] bg-[#f1e7d8] text-[#715645]'">{{ message }}</p>
-        <p class="mt-6 text-center text-sm text-[#715645]">Belum punya akun? <a href="/register" class="font-bold text-[#3b2416] underline-offset-4 hover:underline">Daftar sekarang</a></p>
+        <p v-if="message" id="message" role="status" aria-live="polite" class="mt-4 border-l-2 px-3 py-2 text-sm leading-relaxed" :class="messageType === 'error' ? 'border-red-700 dark:border-[#ffb8aa] bg-red-50 dark:bg-[#5a332c] text-red-800 dark:text-[#ffb8aa]' : messageType === 'success' ? 'border-[#627447] dark:border-[#91a765] bg-[#e8eedc] dark:bg-[#3b482e] text-[#43552c] dark:text-[#d2e4ae]' : 'border-[#95613e] dark:border-[#bb875f] bg-[#f1e7d8] dark:bg-[#493224] text-[#715645] dark:text-[#e0c7b1]'">{{ message }}</p>
+        <p class="mt-6 text-center text-sm text-[#715645] dark:text-[#e0c7b1]">Belum punya akun? <a href="/register" class="font-bold text-[#3b2416] dark:text-[#fff0df] underline-offset-4 hover:underline">Daftar sekarang</a></p>
       </section>
 
       <aside class="relative hidden min-w-0 md:block" aria-label="Foto buah kakao">
         <div class="relative mx-auto max-w-115 pl-5">
-          <div class="absolute top-5 -left-2 h-full w-[93%] rounded-t-[48%] rounded-br-[40%] bg-[#e8eedc]" aria-hidden="true"></div>
+          <div class="absolute top-5 -left-2 h-full w-[93%] rounded-t-[48%] rounded-br-[40%] bg-[#e8eedc] dark:bg-[#3b482e]" aria-hidden="true"></div>
           <figure class="relative">
-            <div class="aspect-[4/5] overflow-hidden rounded-t-[48%] rounded-br-[40%] rounded-bl-2xl bg-[#e6d9cb]">
+            <div class="aspect-[4/5] overflow-hidden rounded-t-[48%] rounded-br-[40%] rounded-bl-2xl bg-[#e6d9cb] dark:bg-[#6b4b37]">
               <img src="/kakao-home/login-kakao-matang.jpg" alt="Buah kakao matang berwarna merah, jingga, dan kuning di pohon" class="h-full w-full object-cover" />
             </div>
           </figure>
         </div>
       </aside>
     </main>
+    <BackToTop />
   </div>
 </template>
