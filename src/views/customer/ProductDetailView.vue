@@ -205,8 +205,8 @@ function pesanSekarang() {
           </div>
           <div>
             <h4>Informasi</h4>
-            <a href="/source_code/frontend/traceability/index.html">Ketertelusuran</a>
-            <a href="/admin/login/index.html">Masuk</a>
+            <a href="/source_code/frontend/traceability">Ketertelusuran</a>
+            <a href="/admin/login/">Masuk</a>
             <a href="#" @click.prevent="pesanSekarang">Checkout</a>
           </div>
           <div>

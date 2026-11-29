@@ -38,7 +38,7 @@
           <div class="nav-action">
 
           <a     
-            href="/admin/login/index.html"
+            href="/admin/login"
             class="masuk-button"
             :style="{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }"
           >
@@ -721,7 +721,7 @@
                           Telusuri
                       </a>
 
-                      <a href="/admin/login/index.html">
+                      <a href="/admin/login">
                           Daftar
                       </a>
 

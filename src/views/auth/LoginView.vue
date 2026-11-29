@@ -121,7 +121,7 @@ async function submitLogin() {
     }
 
     sessionStorage.removeItem('redirectAfterLogin')
-    window.location.href = '/admin/dashboard/index.html'
+    window.location.href = '/admin/dashboard'
   } catch (error) {
     console.error('Error during login:', error)
 
