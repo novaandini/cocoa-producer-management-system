@@ -11,6 +11,9 @@ import CheckoutView from './views/customer/CheckoutView.vue'
 import PaymentView from './views/customer/PaymentView.vue'
 import TraceabilityView from './views/customer/TraceabilityView.vue'
 
+import CheckoutView from './views/customer/CheckoutView.vue'
+import LoginView from './views/public/LoginView.vue'
+import RegisterView from './views/public/RegisterView.vue'
 import DashboardView from './views/admin/DashboardView.vue'
 import AdminProductsView from './views/admin/AdminProductsView.vue'
 import AdminProductFormView from './views/admin/AdminProductFormView.vue'
@@ -52,12 +55,22 @@ if (requestedPath === '/traceability') {
   <AdminCustomersView v-else-if="path === '/admin/customers'" />
   <AdminCustomerFormView v-else-if="path === '/admin/customers/form'" />
   <AdminReportsView v-else-if="path === '/admin/reports'" />
+  <DashboardView v-if="path === '/admin/dashboard'" />
+  <AdminPaymentsView v-else-if="path === '/admin/payments'" />
+  <AdminCustomersView v-else-if="path === '/admin/customers'" />
+  <AdminCustomerFormView v-else-if="path === '/admin/customers/form'" />
+  <AdminProductsView v-else-if="path === '/admin/products'" />
+  <AdminProductFormView v-else-if="path === '/admin/products/form'" />
+  <AdminOrdersView v-else-if="path === '/admin/orders'" />
+  <AdminShippingView v-else-if="path === '/admin/shipping'" />
+  <AdminShippingFormView v-else-if="path === '/admin/shipping/form'" />
 
-  <!-- AUTH -->
+  <!-- AUTH: halaman Public -->
   <RegisterView v-else-if="path === '/register'" />
   <LoginView v-else-if="path === '/login'" />
 
   <!-- CUSTOMER -->
+  <!-- CUSTOMER: route lama dipertahankan -->
   <CheckoutView v-else-if="path === '/checkout'" />
   <ProductDetailView v-else-if="path === '/detail-product'" />
   <CartView v-else-if="path === '/cart'" />
@@ -69,7 +82,8 @@ if (requestedPath === '/traceability') {
   <TransactionHistoryView v-else-if="path === '/customer/transactions'" />
   <CustomerProfileView v-else-if="path === '/customer/profile'" />
 
-  <!-- PUBLIC -->
+  <!-- PUBLIC: Tentang Kami & Home -->
   <AboutView v-else-if="path === '/about'" />
   <HomeView v-else />
+</template>
 </template>
