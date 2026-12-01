@@ -13,7 +13,7 @@ export const publicBatches = publicProducts.flatMap((product, i) => {
     productionDate: `2026-10-${String(20 + i + j).padStart(2, '0')}`,
     stock,
     moisture: Number((6.4 + j * 0.3 + (i % 3) * 0.1).toFixed(1)),
-    fermentation: product.category === 'fermentasi' ? 85 - (product.grade.charCodeAt(0) - 65) * 8 - j * 2 : null,
+    fermentation: product.category === 'fermentasi' ? 85 - (product.grade.charCodeAt(0) - 65) * 8 - j * 2 : 0,
     defects: Number((1.2 + (product.grade.charCodeAt(0) - 65) * 1.5 + j * 0.2).toFixed(1)),
     passed: true,
   }))
