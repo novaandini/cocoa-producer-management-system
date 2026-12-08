@@ -8,7 +8,6 @@ import LoginView from './views/public/LoginView.vue'
 import RegisterView from './views/public/RegisterView.vue'
 
 import CheckoutView from './views/customer/CheckoutView.vue'
-import PaymentView from './views/customer/PaymentView.vue'
 import TraceabilityView from './views/customer/TraceabilityView.vue'
 
 import DashboardView from './views/admin/DashboardView.vue'
