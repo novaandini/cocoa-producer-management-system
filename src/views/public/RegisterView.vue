@@ -4,12 +4,10 @@ import ThemeToggle from '../../components/public/ThemeToggle.vue'
 import { usePublicTheme } from '../../composables/usePublicTheme.js'
 import { ref, watch } from 'vue'
 import PasswordField from '../../components/public/PasswordField.vue'
+import { registerUser, resolvePostLoginRedirect, setStoredAuth } from '../../services/auth.js'
 
 const { isDark } = usePublicTheme()
 
-// Tetap nonaktif secara default sampai kontrak API disetujui kelompok.
-const BACKEND_ENABLED = import.meta.env.VITE_REGISTER_ENABLED === 'true'
-const REGISTER_API_URL = import.meta.env.VITE_REGISTER_API_URL || 'http://127.0.0.1:8000/api/auth/register'
 const GOOGLE_AUTH_URL = import.meta.env.VITE_GOOGLE_AUTH_URL || ''
 
 const fullName = ref('')
@@ -59,6 +57,10 @@ async function submitRegister() {
     showMessage('Lengkapi seluruh data akun yang wajib diisi.', 'error')
     return
   }
+  if (phoneNumber.value.trim().length > 16) {
+    showMessage('Nomor telepon maksimal 16 karakter.', 'error')
+    return
+  }
   if (newPassword.value.length < 8) {
     showMessage('Kata sandi minimal 8 karakter.', 'error')
     return
@@ -68,40 +70,33 @@ async function submitRegister() {
     return
   }
 
-  // Lima field lama dipertahankan. Field tambahan di bawah merupakan usulan
-  // kontrak API dan perlu disepakati bersama pengembang backend.
   const payload = {
     name: fullName.value.trim(),
     email: email.value.trim(),
     phone_number: phoneNumber.value.trim(),
     password: newPassword.value,
     password_confirmation: confirmPassword.value,
-    address: address.value.trim(),
-    is_company: isCompany.value,
+    address: address.value.trim() || null,
     company_name: isCompany.value ? companyName.value.trim() || null : null,
-    npwp: isCompany.value ? npwp.value.trim() || null : null,
-    publish_company_name: Boolean(isCompany.value && companyName.value.trim() && publishCompany.value),
-  }
-
-  if (!BACKEND_ENABLED) {
-    showMessage('Formulir sudah valid. Pendaftaran akun belum diaktifkan karena backend Laravel belum terhubung.', 'info')
-    return
+    tax_id: isCompany.value ? npwp.value.trim() || null : null,
+    allow_public_company_name: Boolean(isCompany.value && companyName.value.trim() && publishCompany.value),
   }
 
   isSubmitting.value = true
   showMessage('Mendaftarkan akun...', 'info')
   try {
-    const response = await fetch(REGISTER_API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(payload),
-    })
-    const data = await response.json().catch(() => null)
-    if (!response.ok || !data || data.success === false) {
-      const validationErrors = data?.errors ? Object.values(data.errors).flat().join(' ') : ''
-      throw new Error(validationErrors || data?.message || 'Pendaftaran gagal. Periksa respons API.')
+    const data = await registerUser(payload)
+    if (data?.token && data?.user) {
+      setStoredAuth({
+        token: data.token,
+        user: data.user,
+        customer: data.customer ?? null,
+      })
+      const requestedPage = sessionStorage.getItem('redirectAfterLogin')
+      sessionStorage.removeItem('redirectAfterLogin')
+      window.location.href = resolvePostLoginRedirect('CUSTOMER', requestedPage)
+      return
     }
-    // Hanya redirect setelah API menyatakan berhasil. Keranjang tidak dihapus.
     window.location.href = '/login?registered=1'
   } catch (error) {
     showMessage(error.message || 'Terjadi kesalahan saat mendaftar.', 'error')
@@ -128,6 +123,8 @@ async function submitRegister() {
         <p class="mt-4 mb-7 text-sm leading-relaxed text-[#715645] dark:text-[#e0c7b1]">Lengkapi data untuk membuat akun Anda</p>
 
         <form id="signupForm" class="space-y-6" @submit.prevent="submitRegister">
+          <p v-if="message" id="signupMessage" role="status" aria-live="polite" class="mt-4 border-l-2 px-3 py-2 text-sm leading-relaxed" :class="messageType === 'error' ? 'border-red-700 dark:border-[#ffb8aa] bg-red-50 dark:bg-[#5a332c] text-red-800 dark:text-[#ffb8aa]' : messageType === 'success' ? 'border-[#627447] dark:border-[#91a765] bg-[#e8eedc] dark:bg-[#3b482e] text-[#43552c] dark:text-[#d2e4ae]' : 'border-[#95613e] dark:border-[#bb875f] bg-[#f1e7d8] dark:bg-[#493224] text-[#715645] dark:text-[#e0c7b1]'">{{ message }}</p>
+
           <fieldset class="grid min-w-0 grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
             <legend class="mb-4 w-full border-b border-[#e6d9cb] dark:border-[#76533e] pb-3 text-sm font-bold">Informasi akun</legend>
             <div class="min-w-0 sm:col-span-2">
@@ -188,7 +185,6 @@ async function submitRegister() {
           </svg>
           Daftar dengan Google
         </button>
-        <p v-if="message" id="signupMessage" role="status" aria-live="polite" class="mt-4 border-l-2 px-3 py-2 text-sm leading-relaxed" :class="messageType === 'error' ? 'border-red-700 dark:border-[#ffb8aa] bg-red-50 dark:bg-[#5a332c] text-red-800 dark:text-[#ffb8aa]' : messageType === 'success' ? 'border-[#627447] dark:border-[#91a765] bg-[#e8eedc] dark:bg-[#3b482e] text-[#43552c] dark:text-[#d2e4ae]' : 'border-[#95613e] dark:border-[#bb875f] bg-[#f1e7d8] dark:bg-[#493224] text-[#715645] dark:text-[#e0c7b1]'">{{ message }}</p>
         <p class="mt-6 text-center text-sm text-[#715645] dark:text-[#e0c7b1]">Sudah punya akun? <a href="/login" class="font-bold text-[#3b2416] dark:text-[#fff0df] underline-offset-4 hover:underline">Masuk</a></p>
       </section>
       <aside class="relative hidden min-w-0 self-start lg:sticky lg:top-8 lg:block" aria-label="Foto buah kakao">

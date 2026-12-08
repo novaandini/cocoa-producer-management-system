@@ -3,10 +3,10 @@ import BackToTop from '../../components/public/BackToTop.vue'
 import ThemeToggle from '../../components/public/ThemeToggle.vue'
 import { usePublicTheme } from '../../composables/usePublicTheme.js'
 import { onMounted, ref } from 'vue'
+import { loginUser, requestPasswordReset, resolvePostLoginRedirect } from '../../services/auth.js'
 
 const { isDark } = usePublicTheme()
 
-const LOGIN_API_URL = import.meta.env.VITE_LOGIN_API_URL || 'http://127.0.0.1:8000/api/auth/login'
 // Diisi setelah backend menyediakan endpoint yang memulai OAuth Google.
 const GOOGLE_AUTH_URL = import.meta.env.VITE_GOOGLE_AUTH_URL || ''
 
@@ -15,6 +15,8 @@ const password = ref('')
 const remember = ref(false)
 const showPassword = ref(false)
 const isSubmitting = ref(false)
+const forgotMode = ref(false)
+const resetEmail = ref('')
 const message = ref('')
 const messageType = ref('')
 
@@ -22,17 +24,55 @@ onMounted(() => {
   const savedEmail = localStorage.getItem('kakao_remember_email')
   if (savedEmail) {
     email.value = savedEmail
+    resetEmail.value = savedEmail
     remember.value = true
   }
-  if (new URLSearchParams(window.location.search).get('registered') === '1') {
+  const params = new URLSearchParams(window.location.search)
+  if (params.get('registered') === '1') {
     message.value = 'Silakan masuk dengan akun Anda.'
+    messageType.value = 'success'
+  } else if (params.get('reset') === '1') {
+    message.value = 'Kata sandi berhasil direset. Silakan masuk dengan kata sandi baru Anda.'
     messageType.value = 'success'
   }
 })
 
-function forgotPassword() {
-  message.value = 'Fitur lupa kata sandi belum tersedia.'
-  messageType.value = 'info'
+function openForgotPassword() {
+  forgotMode.value = true
+  resetEmail.value = email.value.trim()
+  message.value = ''
+  messageType.value = ''
+}
+
+function closeForgotPassword() {
+  forgotMode.value = false
+  message.value = ''
+  messageType.value = ''
+}
+
+async function submitForgotPassword() {
+  if (isSubmitting.value) return
+  const targetEmail = resetEmail.value.trim()
+  if (!targetEmail) {
+    message.value = 'Masukkan alamat email akun Anda.'
+    messageType.value = 'error'
+    return
+  }
+
+  isSubmitting.value = true
+  message.value = ''
+  messageType.value = ''
+
+  try {
+    const data = await requestPasswordReset(targetEmail)
+    message.value = data?.message || 'Tautan reset kata sandi telah dikirim ke email Anda.'
+    messageType.value = 'success'
+  } catch (error) {
+    message.value = error?.message || 'Gagal mengirim tautan reset kata sandi.'
+    messageType.value = 'error'
+  } finally {
+    isSubmitting.value = false
+  }
 }
 
 function loginWithGoogle() {
@@ -46,17 +86,6 @@ function loginWithGoogle() {
   window.location.assign(GOOGLE_AUTH_URL)
 }
 
-function getUserRole(user, responseData) {
-  const rawRole = user?.role ?? user?.user_role ?? responseData?.role
-  const roleValue = typeof rawRole === 'object' && rawRole !== null
-    ? (rawRole.name ?? rawRole.slug ?? rawRole.code)
-    : rawRole
-  const normalizedRole = String(roleValue ?? '').trim().toUpperCase()
-  if (normalizedRole === 'CUSTOMER' || normalizedRole === 'PELANGGAN') return 'CUSTOMER'
-  if (normalizedRole === 'ADMIN' || normalizedRole === 'ADMINISTRATOR') return 'ADMIN'
-  return ''
-}
-
 async function submitLogin() {
   if (isSubmitting.value) return
   isSubmitting.value = true
@@ -64,52 +93,25 @@ async function submitLogin() {
   messageType.value = ''
 
   try {
-    const response = await fetch(LOGIN_API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ email: email.value.trim(), password: password.value }),
+    const { role } = await loginUser({
+      email: email.value.trim(),
+      password: password.value,
     })
-    const data = await response.json().catch(() => ({}))
-    if (!response.ok) {
-      message.value = data.message || 'Email atau kata sandi salah. Silakan coba lagi.'
-      messageType.value = 'error'
-      return
-    }
 
-    const token = data.token ?? data.access_token ?? data.data?.token
-    const user = data.user ?? data.data?.user
-    const role = getUserRole(user, data)
-    if (!token || !user) {
-      message.value = 'Login berhasil, tetapi data token atau user tidak lengkap dari API.'
-      messageType.value = 'error'
-      return
-    }
-    if (!role) {
-      message.value = 'Role akun belum dikenali. Periksa respons API Laravel.'
-      messageType.value = 'error'
-      return
-    }
-
-    // Format penyimpanan lama dipertahankan; otorisasi wajib diverifikasi backend.
-    localStorage.setItem('auth_token', token)
-    localStorage.setItem('auth_user', JSON.stringify(user))
-    localStorage.setItem('userRole', role)
     // Ingat Saya hanya menyimpan email, tidak menyimpan kata sandi.
     if (remember.value) localStorage.setItem('kakao_remember_email', email.value.trim())
     else localStorage.removeItem('kakao_remember_email')
 
     const requestedPage = sessionStorage.getItem('redirectAfterLogin')
     sessionStorage.removeItem('redirectAfterLogin')
-    if (role === 'CUSTOMER') {
-      const destinations = { checkout: '/checkout', cart: '/cart' }
-      window.location.href = Object.hasOwn(destinations, requestedPage) ? destinations[requestedPage] : '/'
-      return
-    }
-    // Sesuai route Vue yang sudah tersedia di App.vue.
-    window.location.href = '/admin/dashboard'
+    window.location.href = resolvePostLoginRedirect(role, requestedPage)
   } catch (error) {
     console.error('Error during login:', error)
-    message.value = 'Tidak dapat terhubung ke server login. Pastikan API Laravel berjalan dan CORS diizinkan.'
+    if (error instanceof TypeError) {
+      message.value = 'Tidak dapat terhubung ke server login. Pastikan API Laravel berjalan dan CORS diizinkan.'
+    } else {
+      message.value = error?.message || 'Email atau kata sandi salah. Silakan coba lagi.'
+    }
     messageType.value = 'error'
   } finally {
     isSubmitting.value = false
@@ -132,9 +134,25 @@ async function submitLogin() {
         <h1 id="login-title" class="text-[clamp(2.65rem,5vw,4.5rem)] leading-[0.99] font-black tracking-[-0.055em] text-[#3b2416] dark:text-[#fff0df]">
           Selamat <span class="block font-serif font-normal italic tracking-[-0.045em] text-[#95613e] dark:text-[#e4ae7d]">datang</span>
         </h1>
-        <p class="mt-4 mb-7 text-sm leading-relaxed text-[#715645] dark:text-[#e0c7b1]">Masukkan akun untuk melanjutkan</p>
+        <p class="mt-4 mb-7 text-sm leading-relaxed text-[#715645] dark:text-[#e0c7b1]">
+          {{ forgotMode ? 'Masukkan email untuk menerima tautan reset kata sandi' : 'Masukkan akun untuk melanjutkan' }}
+        </p>
 
-        <form id="loginForm" class="space-y-5" @submit.prevent="submitLogin">
+        <form v-if="forgotMode" id="forgotPasswordForm" class="space-y-5" @submit.prevent="submitForgotPassword">
+          <div>
+            <label for="resetEmail" class="mb-2 block text-sm font-semibold">Email</label>
+            <input id="resetEmail" v-model.trim="resetEmail" name="resetEmail" type="email" autocomplete="email" placeholder="Masukkan email terdaftar" required class="w-full rounded-xl border border-[#decebf] dark:border-[#76533e] bg-white dark:bg-[#3e2a1f] px-4 py-3.5 text-sm outline-none transition placeholder:text-[#968477] dark:placeholder:text-[#c7ae99] focus:border-[#95613e] dark:focus:border-[#bb875f] focus:ring-2 focus:ring-[#95613e]/15 dark:focus:ring-[#e4ae7d]/15" />
+          </div>
+
+          <button type="submit" :disabled="isSubmitting" class="w-full cursor-pointer rounded-xl bg-[#3b2416] dark:bg-[#805637] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#75482c] dark:hover:bg-[#96643e] disabled:cursor-not-allowed disabled:opacity-60">{{ isSubmitting ? 'Mengirim...' : 'Kirim Tautan Reset' }}</button>
+
+          <div class="flex items-center justify-between text-sm">
+            <button type="button" class="cursor-pointer font-semibold text-[#95613e] dark:text-[#e4ae7d] hover:underline hover:underline-offset-4" @click="closeForgotPassword">← Kembali ke Masuk</button>
+            <a href="/reset-password" class="font-semibold text-[#715645] dark:text-[#e0c7b1] hover:underline hover:underline-offset-4">Sudah punya token?</a>
+          </div>
+        </form>
+
+        <form v-else id="loginForm" class="space-y-5" @submit.prevent="submitLogin">
           <div>
             <label for="email" class="mb-2 block text-sm font-semibold">Email</label>
             <input id="email" v-model.trim="email" name="email" type="email" autocomplete="email" placeholder="Masukkan email" required class="w-full rounded-xl border border-[#decebf] dark:border-[#76533e] bg-white dark:bg-[#3e2a1f] px-4 py-3.5 text-sm outline-none transition placeholder:text-[#968477] dark:placeholder:text-[#c7ae99] focus:border-[#95613e] dark:focus:border-[#bb875f] focus:ring-2 focus:ring-[#95613e]/15 dark:focus:ring-[#e4ae7d]/15" />
@@ -154,7 +172,7 @@ async function submitLogin() {
             <label class="inline-flex cursor-pointer items-center gap-2 text-[#715645] dark:text-[#e0c7b1]">
               <input v-model="remember" name="remember" type="checkbox" class="size-4 cursor-pointer accent-[#627447]" /> Ingat Saya
             </label>
-            <button type="button" class="cursor-pointer font-semibold text-[#95613e] dark:text-[#e4ae7d] hover:underline hover:underline-offset-4" @click="forgotPassword">Lupa Kata Sandi?</button>
+            <button type="button" class="cursor-pointer font-semibold text-[#95613e] dark:text-[#e4ae7d] hover:underline hover:underline-offset-4" @click="openForgotPassword">Lupa Kata Sandi?</button>
           </div>
 
           <button type="submit" :disabled="isSubmitting" class="w-full cursor-pointer rounded-xl bg-[#3b2416] dark:bg-[#805637] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#75482c] dark:hover:bg-[#96643e] disabled:cursor-not-allowed disabled:opacity-60">{{ isSubmitting ? 'Sedang masuk...' : 'Masuk' }}</button>

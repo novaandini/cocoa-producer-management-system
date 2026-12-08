@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { getAuthToken, getStoredUser, logoutUser } from '../../services/auth.js'
 
 defineProps({
   activeMenu: {
@@ -39,16 +40,9 @@ const isMobileMenuOpen = ref(false)
 const pendingNotice = ref('')
 const isLoggingOut = ref(false)
 
-const currentUser = computed(() => {
-  try {
-    const raw = localStorage.getItem('auth_user')
-    return raw ? JSON.parse(raw) : null
-  } catch {
-    return null
-  }
-})
+const currentUser = computed(() => getStoredUser())
 
-const hasAuthToken = computed(() => Boolean(localStorage.getItem('auth_token')))
+const hasAuthToken = computed(() => Boolean(getAuthToken()))
 
 const adminDisplayName = computed(
   () => currentUser.value?.name || 'Admin KAKAO'
@@ -79,24 +73,9 @@ async function logout() {
   if (isLoggingOut.value) return
   isLoggingOut.value = true
 
-  const token = localStorage.getItem('auth_token')
-
   try {
-    if (token) {
-      await fetch(`${API_BASE_URL}/auth/logout`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          Authorization: `Bearer ${token}`
-        }
-      })
-    }
-  } catch (error) {
-    console.error('Gagal menghubungi endpoint logout:', error)
+    await logoutUser()
   } finally {
-    localStorage.removeItem('auth_token')
-    localStorage.removeItem('auth_user')
-    localStorage.removeItem('userRole')
     isLoggingOut.value = false
     window.location.href = '/login'
   }
