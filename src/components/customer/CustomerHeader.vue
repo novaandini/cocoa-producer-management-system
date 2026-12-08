@@ -1,8 +1,9 @@
-﻿<script setup>
+<script setup>
 import { computed } from 'vue'
+import { getStoredUser } from '../../services/auth.js'
 
 const customerName = computed(() => {
-  return localStorage.getItem('customerName') || 'Pelanggan'
+  return getStoredUser()?.name || localStorage.getItem('customerName') || 'Pelanggan'
 })
 </script>
 

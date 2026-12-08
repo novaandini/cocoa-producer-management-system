@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import ThemeToggle from './ThemeToggle.vue'
 import { useCart } from '../../composables/useCart.js'
+import { fetchCurrentUser, getStoredAuth, logoutUser } from '../../services/auth.js'
 
 const { cartCount, totalWeight } = useCart()
 const cartPulse = ref(0)
@@ -43,18 +44,9 @@ const profileButton = ref(null)
 const photoFailed = ref(false)
 const signingOut = ref(false)
 const CUSTOMER_DASHBOARD_URL = import.meta.env.VITE_CUSTOMER_DASHBOARD_URL || '/customer/dashboard'
-const LOGOUT_API_URL = import.meta.env.VITE_LOGOUT_API_URL || ''
 
 function readAuth() {
-  try {
-    const token = localStorage.getItem('auth_token')
-    const user = JSON.parse(localStorage.getItem('auth_user') || 'null')
-    const role = localStorage.getItem('userRole')
-    auth.value = token && user && typeof user === 'object' && ['CUSTOMER', 'ADMIN'].includes(role)
-      ? { token, user, role } : null
-  } catch {
-    auth.value = null
-  }
+  auth.value = getStoredAuth()
   photoFailed.value = false
   profileOpen.value = false
 }
@@ -86,20 +78,7 @@ function toggleProfile() {
 async function logout() {
   if (signingOut.value) return
   signingOut.value = true
-  let serverLogoutFailed = false
-  // Hanya panggil endpoint logout apabila kontrak backend sudah tersedia.
-  if (LOGOUT_API_URL && auth.value?.token) {
-    try {
-      const response = await fetch(LOGOUT_API_URL, {
-        method: 'POST',
-        headers: { Accept: 'application/json', Authorization: `Bearer ${auth.value.token}` },
-        signal: AbortSignal.timeout(5000),
-      })
-      if (!response.ok) serverLogoutFailed = true
-    } catch { serverLogoutFailed = true }
-  }
-  for (const key of ['auth_token', 'auth_user', 'userRole']) localStorage.removeItem(key)
-  sessionStorage.removeItem('redirectAfterLogin')
+  const { serverLogoutFailed } = await logoutUser()
   // Keranjang dan email Ingat Saya dipertahankan.
   auth.value = null
   if (serverLogoutFailed) window.alert('Sesi lokal telah dihapus, tetapi logout di server belum berhasil.')
@@ -108,6 +87,13 @@ async function logout() {
 
 onMounted(() => {
   readAuth()
+  if (auth.value?.token) {
+    fetchCurrentUser()
+      .then((verifiedAuth) => {
+        auth.value = verifiedAuth
+      })
+      .catch(() => {})
+  }
   window.addEventListener('resize', onResize)
   window.addEventListener('storage', readAuth)
   window.addEventListener('pageshow', readAuth)
